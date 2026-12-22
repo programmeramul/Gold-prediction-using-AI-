@@ -1,0 +1,59 @@
+{
+  "primary_source_file": "bhavflow-daily-rates.csv",
+  "primary_source_sha256": "58aff491b7a787199b35b4053cd27ecc7d7d57f919786f813c8e7a220c145eb7",
+  "archive_zip_sha256": "15c33bcd7109a7d31e7304b6d0a6b8a87482ab657d9c0a40d7e3b2ba6026ebd9",
+  "rows": 423,
+  "date_start": "2025-10-25",
+  "date_end": "2026-12-22",
+  "missing_calendar_dates": [
+    "2025-12-09"
+  ],
+  "fabricated_rows": 0,
+  "currency": "INR",
+  "unit": "per 10g",
+  "basis_counts": {
+    "backfilled": 370,
+    "recorded": 53
+  },
+  "warnings": [
+    "Detected 1 missing calendar day(s): 2025-12-09. Records are NOT fabricated or forward-filled."
+  ],
+  "exported_files": {
+    "24K": "data/processed/gold_24k_inr_per_10g.csv",
+    "22K": "data/processed/gold_22k_inr_per_10g.csv",
+    "18K": "data/processed/gold_18k_inr_per_10g.csv"
+  },
+  "purity_stats": {
+    "24K": {
+      "rows": 423,
+      "min_price": 119875,
+      "median_price": 148211.0,
+      "max_price": 174899,
+      "ratio_to_24k_min": 1.0,
+      "ratio_to_24k_max": 1.0
+    },
+    "22K": {
+      "rows": 423,
+      "min_price": 109885,
+      "median_price": 135860.0,
+      "max_price": 160325,
+      "ratio_to_24k_min": 0.91666,
+      "ratio_to_24k_max": 0.916673
+    },
+    "18K": {
+      "rows": 423,
+      "min_price": 89906,
+      "median_price": 111158.0,
+      "max_price": 131175,
+      "ratio_to_24k_min": 0.749994,
+      "ratio_to_24k_max": 0.750006
+    }
+  },
+  "limitations": [
+    "370 of 423 rows (87.5%) are basis='backfilled' (reconstructed reference prices), not independently recorded daily market observations.",
+    "Only 53 of 423 rows (12.5%) are basis='recorded' (live-captured).",
+    "22K and 18K values are exact integer-rounded multiples of 24K (22/24 and 18/24), not independent retail jeweler quotes.",
+    "No city, jeweler, GST (3%), or making charges are included.",
+    "Calendar date 2025-12-09 is absent upstream and left unpopulated."
+  ]
+}

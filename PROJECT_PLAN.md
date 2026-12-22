@@ -1,0 +1,244 @@
+# Project Plan — Indian Gold Price Prediction Using AI
+
+**Project location:** `C:\Users\hooli\OneDrive\Documents\Gold Prrediction using AI`  
+**Academic context:** Engineering mini-project (SQLite + scikit-learn + Streamlit 1.69.0)  
+**Current status:** **Phase 1 complete** — awaiting review & approval to begin **Phase 2**.
+
+---
+
+## 1. Project Audit
+
+### 1.1 Existing Structure & Files
+
+```text
+.streamlit/config.toml         # Dark slate theme with gold accents (#B45309 primary, #FBBF24 highlights)
+app_pages/
+  overview.py                  # Market overview page (ECharts, KPIs, indicators, CSV export)
+  models.py                    # Model comparison page (Ridge, RF, GB, Extra Trees vs naive baseline)
+  forecast.py                  # Recursive multi-day forecast page (fan chart, what-if drift, export)
+data/
+  sample_gold_prices.csv       # Synthetic USD/oz demo dataset (2,079 rows, 2019–2026)
+tests/
+  test_ml_and_data.py          # 7 unittest cases for data loading, indicators, ML, forecasting
+utils/
+  __init__.py
+  data.py                      # Local dataset discovery, CSV/ZIP loader, purity detection, indicators
+  ml.py                        # Leak-free features, chronological split, 4 regressors, recursive forecast
+  state.py                     # Cached loaders, formatting helpers, shared session state
+archive.zip                    # Original downloaded ZIP (7,410 bytes) — PRESERVE
+bhavflow-daily-rates.csv       # Original downloaded CSV (21,051 bytes) — PRESERVE
+streamlit_app.py               # Entrypoint (st.navigation top bar + sidebar source controls)
+requirements.txt               # Core dependencies list
+README.md                      # Initial project README
+LICENSE                        # MIT License (Copyright 2026 Amul M) — DO NOT MODIFY
+.gitignore
+.venv/                         # Python 3.15 venv — DO NOT MODIFY
+.git/                          # Git repo — DO NOT MODIFY
+```
+
+### 1.2 Environment & Dependencies (`.venv`)
+
+- **Python:** 3.15 (inside `.venv`)
+- **Installed key libraries:** `streamlit 1.69.0`, `pandas 3.1.2`, `numpy 2.5.5`, `scikit-learn 1.10.0`, `scipy 1.18.1`, `plotly 7.2.0`, `altair 6.4.0`, `pyarrow 26.0.1`, `joblib 1.6.0`, `requests 2.34.2`
+- **SQLite:** Built into Python's standard library (`sqlite3`) — no extra packages needed.
+- **Extra packages required:** None planned. Do not add Docker, PostgreSQL, or MongoDB.
+
+### 1.3 Git Repository Status
+
+- **Branch:** `main` tracking `origin/main`
+- **Remote:** `https://github.com/programmeramul/Gold-prediction-using-AI-.git`
+- **Latest commit:** `c13e856 Initial commit` (`LICENSE` only)
+- **Working tree:** All newly created app files and downloaded datasets (`bhavflow-daily-rates.csv`, `archive.zip`) are untracked. Nothing has been pushed.
+
+### 1.4 Dataset Inspection Summary
+
+> **Note:** Your downloaded files (`bhavflow-daily-rates.csv` and `archive.zip`) are currently at the **project root**, not inside `data/`. Only `sample_gold_prices.csv` is inside `data/`. Original files were preserved in place.
+
+| Dataset | Location | Rows | Date Coverage | Currency / Unit | Purity Columns | Nulls / Dupes | Missing Days | Notes |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| **`bhavflow-daily-rates.csv`** | Project root | 423 | `2025-10-25` → `2026-12-22` | INR per 10 g | 24K, 22K, 18K (+ Silver 999 INR/kg) | 0 / 0 | 1 calendar day (`2025-12-09`) | **Best dataset for training.** 370 `backfilled`, 53 `recorded`. |
+| **`archive.zip::bhavflow-daily-rates.csv`** | Inside `archive.zip` | 418 | `2025-10-25` → `2026-12-17` | INR per 10 g | 24K, 22K, 18K (+ Silver 999 INR/kg) | 0 / 0 | 1 calendar day (`2025-12-09`) | Older snapshot: lacks `2026-12-18`–`2026-12-22`; differs on `2026-12-17` (`126,314` vs `127,331` in root CSV). |
+| **`archive.zip::bhavflow-monthly-average-rates.csv`** | Inside `archive.zip` | 15 | `2025-10` → `2026-12` | INR per 10 g | 24K, 22K, 18K (+ Silver 999 INR/kg) | 0 / 0 | Partial boundary months (`7` and `17` days) | Summary only — too small for ML training. |
+| **`data/sample_gold_prices.csv`** | `data/` | 2,079 | `2019-01-02` → `2026-12-21` | USD per troy oz | Unspecified | 0 / 0 | 0 business days | **Synthetic demo data** — UI testing only. |
+
+**Key Data Verification Findings:**
+1. **Purity scaling check:** In `bhavflow-daily-rates.csv`, `22K / 24K` is always `0.916660–0.916673` (`22/24 = 0.916667`), and `18K / 24K` is always `0.749994–0.750006` (`18/24 = 0.750000`). Thus 22K and 18K are exact integer-rounded purity multiples of 24K, **not** independent retail jeweler quotes.
+2. **Retail vs. benchmark caveat:** There is no city, jeweler, GST (3%), or making-charge breakdown. Per Bhavflow's public platform documentation, `recorded` = captured live by automated jobs, while `backfilled` = reconstructed from historical daily reference data. Do not present these as city-level retail jewellery prices.
+3. **Training suitability:** Root `bhavflow-daily-rates.csv` is the primary real dataset (~14 months, 423 daily rows). Train primarily on **24K** (relative returns, R², and MAPE for 22K/18K are mathematically identical to 24K up to rounding), while still offering **24K, 22K, and 18K** separately for display/export.
+4. **Licensing / attribution:** No LICENSE/metadata file was included inside `archive.zip`; document Bhavflow as the downloaded open-data source in Phase 1 and verify attribution terms before publishing publicly.
+
+### 1.5 Current Implementation Audit
+
+- **Already implemented & working (verified earlier):**
+  - Core project layout, dark slate + gold `.streamlit/config.toml` theme.
+  - Synthetic demo generator, leak-free lag/MA/volatility/RSI feature engineering, chronological train/test split, 4 scikit-learn models + naive last-price baseline, recursive multi-day forecasting with empirical 80%/95% intervals.
+  - 7 passing unit tests (`tests/test_ml_and_data.py`, zero warnings after pandas 3.x fixes).
+  - Live Streamlit Agent API verification passed for `overview`, `models`, and `forecast` (prior to the partial `utils/` update noted below).
+- **Partially updated / currently out of sync (must fix in Phase 1 / Phase 6):**
+  - Just before the planning brief arrived, `utils/data.py`, `utils/ml.py`, and `utils/state.py` were updated for multi-purity/INR discovery (`get_active_dataset()` now returns a 4-tuple with `DatasetMetadata`, and `get_cached_sample_data()` returns a 2-tuple).
+  - `streamlit_app.py` and `app_pages/*.py` still expect the previous 3-tuple / DataFrame-only signatures and `$`/USD formatting. **No further code edits will be made until Phase 1 is approved.**
+- **Incomplete / not yet built:**
+  - Formal Phase 1 dataset report & cleaned exported CSVs (`data/processed/`).
+  - Dedicated EDA module (`utils/eda.py`) & Exploratory Data Analysis page (monthly/yearly comparisons, distributions, outliers).
+  - Saved model persistence (`joblib` under `models/`).
+  - Explicit 1-day / 7-day / 30-day / 90-day forecast presets + dedicated validation tests.
+  - SQLite persistence (`utils/db.py` + schema + tests).
+  - Full 7-page dashboard (`Market Overview`, `Historical Gold Prices`, `Exploratory Data Analysis`, `AI Model Comparison`, `Gold Price Prediction`, `Prediction History`, `About the Project`).
+  - Academic documentation package (architecture diagram, viva Q&A, presentation outline).
+- **Do not modify:** `.git/`, `.venv/`, `LICENSE`, `archive.zip`, root `bhavflow-daily-rates.csv`, and original `data/sample_gold_prices.csv`.
+
+---
+
+## 2. Phased Development Roadmap
+
+### Dependency Map
+
+```mermaid
+flowchart LR
+    P1["Phase 1: Data Engineering"] --> P2["Phase 2: EDA"]
+    P1 --> P3["Phase 3: ML Development"]
+    P3 --> P4["Phase 4: Prediction Engine"]
+    P1 --> P5["Phase 5: SQLite Database"]
+    P3 --> P5
+    P4 --> P5
+    P2 --> P6["Phase 6: 7-Page Dashboard"]
+    P4 --> P6
+    P5 --> P6
+    P6 --> P7["Phase 7: Integration & QA"]
+    P7 --> P8["Phase 8: Docs & Viva Prep"]
+```
+
+### Phase Summary Table
+
+| Phase | Name | Dependencies | Complexity | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Dataset Research & Data Engineering | None | Medium | **Complete** |
+| 2 | Exploratory Data Analysis (EDA) | Phase 1 | Low–Medium | Not started |
+| 3 | Machine Learning Development | Phase 1 | Medium | Not started |
+| 4 | Prediction Engine | Phase 3 | Medium | Not started |
+| 5 | SQLite Database Integration | Phases 1, 3, 4 | Medium | Not started |
+| 6 | Streamlit 7-Page Dashboard | Phases 2, 4, 5 | High | Not started |
+| 7 | Integration & Quality Assurance | Phase 6 | Medium | Not started |
+| 8 | Documentation & Academic Presentation | Phase 7 | Low–Medium | Not started |
+
+---
+
+### Phase 1: Dataset Research and Data Engineering — **COMPLETE**
+- **Objective:** Finalize verified Indian gold-price preprocessing, keep originals untouched, and resolve the `utils/` ↔ entrypoint signature sync.
+- **Completed Deliverables:**
+  - `docs/dataset_report.md` — Full forensic dataset report (coverage, `backfilled` vs `recorded` breakdown by month, `2025-12-09` gap investigation, `archive.zip` vs root CSV `2026-12-17` diff & monthly mean cross-check, purity scaling proof, limitations).
+  - `data/processed/gold_24k_inr_per_10g.csv` (423 rows, `INR per 10g`).
+  - `data/processed/gold_22k_inr_per_10g.csv` (423 rows, `INR per 10g`).
+  - `data/processed/gold_18k_inr_per_10g.csv` (423 rows, `INR per 10g`).
+  - `data/processed/dataset_manifest.json` (SHA-256 checksums, gap list, `basis_counts`, purity ratios, `fabricated_rows: 0`, limitations).
+  - `utils/data.py` — Fixed purity column regex (`gold24_inr_per_10g`), added `price_inr_per_10g` & metadata column support, added `export_processed_purity_datasets()` with SHA-256 tracking.
+  - `streamlit_app.py`, `app_pages/overview.py`, `app_pages/models.py`, `app_pages/forecast.py` — Synced `DatasetMetadata` 4-tuple signatures, INR (`₹`) formatting, local dataset & `24K/22K/18K` selector, and `backfilled` vs `recorded` provenance display (without Phase 6 redesign).
+  - `tests/test_ml_and_data.py` — Expanded to 11 unit tests covering discovery, metadata, purity ratios, `basis` counts, `2025-12-09` gap preservation, ZIP reading, and processed outputs.
+- **Verification Results:**
+  - Unit tests: **11/11 passed in 0.572s** (zero warnings).
+  - Live Streamlit Agent API smoke check: `overview (24K)`, `overview (22K)`, `models (22K)`, and `forecast (22K)` all returned `status=ready` with **0 exceptions** (`₹123,832` 24K / `₹113,513` 22K latest close; identical `-0.17%` 30d change, `-19.98%` 1y change, and `24.3%` volatility). Fixed minor `selected_purity` default/session-state warning in `streamlit_app.py`.
+- **Acceptance Criteria:**
+  - [x] Primary candidate (`bhavflow-daily-rates.csv`) verified and documented.
+  - [x] `370 backfilled` vs `53 recorded` records clearly distinguished and limitations documented.
+  - [x] `2025-12-09` missing date investigated without fabricating a replacement.
+  - [x] Root CSV vs `archive.zip` difference (`2026-12-17` + 5 extra days) investigated and cross-checked against monthly CSV.
+  - [x] 24K, 22K, and 18K standardized in INR per 10 g under `data/processed/`.
+  - [x] All original CSV/ZIP files preserved untouched (SHA-256 recorded in manifest).
+  - [x] `DatasetMetadata` signature mismatch fixed; existing 3-page dashboard works.
+  - [x] All relevant tests pass.
+- **Dependencies:** None. **Complexity:** Medium.
+
+### Phase 2: Exploratory Data Analysis
+- **Objective:** Quantify and summarize Indian gold-price behavior across time.
+- **Tasks:**
+  - Build `utils/eda.py` computing price trends, monthly/yearly comparisons, daily % returns, SMAs (20/50/200), rolling volatility, price distribution stats (mean, median, skew, kurtosis), and IQR/z-score outliers.
+  - Produce a concise EDA findings summary (`docs/eda_findings.md`).
+  - Prepare reusable dataframe outputs for interactive dashboard charts (ECharts).
+- **Deliverables:** `utils/eda.py`, `docs/eda_findings.md`, EDA unit tests.
+- **Acceptance Criteria:** All stats computed purely from cleaned real data; outliers flagged without silently deleting them; tests pass.
+- **Dependencies:** Phase 1. **Complexity:** Low–Medium.
+
+### Phase 3: Machine Learning Development
+- **Objective:** Train, compare, and persist leak-free scikit-learn models on verified 24K (and optionally 22K/18K) INR/10g data.
+- **Tasks:**
+  - Keep/refine lag, moving-average ratio, volatility, RSI, and cyclical calendar features (`utils/ml.py`).
+  - Compare **Ridge regression**, **Random forest**, **Gradient boosting**, and **Extra trees** against the naive last-price baseline using a strict chronological split.
+  - Add justified lightweight hyperparameter search (TimeSeriesSplit only — no random K-fold) if it improves out-of-sample RMSE/MAE without overfitting on 423 rows.
+  - Save the best trained model artifact + metadata via `joblib` under `models/`.
+  - Record evaluation metrics (MAE, RMSE, MAPE, R², directional accuracy) and residual diagnostics.
+- **Deliverables:** Updated `utils/ml.py`, `models/` saved model artifact & metadata JSON, evaluation report/tests.
+- **Acceptance Criteria:** Zero leakage verified by test; metrics computed in INR/10g; baseline comparison clearly shown; model loads back identically from disk.
+- **Dependencies:** Phase 1. **Complexity:** Medium.
+
+### Phase 4: Prediction Engine
+- **Objective:** Produce reproducible experimental forecasts with honest uncertainty estimates.
+- **Tasks:**
+  - Build/refactor `utils/predictor.py` (wrapping `generate_forecast`) supporting exact horizons: **next-day (1d), 7-day, 30-day, and 90-day**.
+  - Support purity-specific forecasts (`24K`, `22K`, `18K`) with expanding empirical 80%/95% residual bands.
+  - Provide actual-vs-predicted comparison helpers and CSV export formatting.
+  - Document limitations of recursive forecasting (compounding errors, missing macro shocks, backfilled history) in code/docs.
+- **Deliverables:** `utils/predictor.py`, forecast validation tests.
+- **Acceptance Criteria:** All 4 horizons run deterministically, intervals stay properly ordered (`p02.5 ≤ p10 ≤ p50 ≤ p90 ≤ p97.5`), no guaranteed-accuracy claims, tests pass.
+- **Dependencies:** Phase 3. **Complexity:** Medium.
+
+### Phase 5: SQLite Database Integration
+- **Objective:** Persist dataset metadata, model runs, and prediction history locally using Python's built-in `sqlite3`.
+- **Tasks:**
+  - Design normalized SQLite schema (`data/gold_ai.db`) with tables: `datasets`, `model_runs`, `predictions`.
+  - Validate SQL schema (can apply `database-schema-validator` skill).
+  - Build `utils/db.py` with parameterized queries for insert, query, filter by purity/model, and safe deletion/reset.
+  - Add comprehensive CRUD & schema integrity unit tests using a temporary DB path.
+- **Deliverables:** `utils/schema.sql`, `utils/db.py`, `tests/test_db.py`.
+- **Acceptance Criteria:** Schema passes safety/naming checks; zero SQL injection risk (parameterized queries); DB tests pass cleanly.
+- **Dependencies:** Phases 1, 3, 4. **Complexity:** Medium.
+
+### Phase 6: Streamlit Dashboard Development
+- **Objective:** Expand the existing dark navy & gold Streamlit 1.69.0 dashboard to the full 7-page architecture while reusing existing helpers and ECharts consistency.
+- **Pages (`app_pages/`):**
+  1. `Market Overview` — KPI cards, INR/10g formatting, basis provenance, headline chart.
+  2. `Historical Gold Prices` — Full historical view, 24K/22K/18K selector, date filter, missing-day notice, CSV export.
+  3. `Exploratory Data Analysis` — Monthly/yearly comparisons, return histogram, volatility, outlier table.
+  4. `AI Model Comparison` — Model training controls, leaderboard vs baseline, actual vs predicted, feature importance, residuals, save to SQLite.
+  5. `Gold Price Prediction` — 1d / 7d / 30d / 90d presets, fan chart, what-if drift, CSV export, save forecast to SQLite.
+  6. `Prediction History` — Query saved SQLite runs/forecasts, filter by purity/model, compare history, CSV download.
+  7. `About the Project` — Architecture, dataset provenance/limitations, ML explanation, disclaimer.
+- **Requirements:** Sync `streamlit_app.py` and all pages with `utils/state.py` `DatasetMetadata`, INR formatting (`₹`), `22K`/`24K`/`18K` switching, CSV upload/download, accessible `alt=` text, real widget labels, clear error alerts.
+- **Deliverables:** Updated `streamlit_app.py` and `app_pages/*.py`.
+- **Acceptance Criteria:** All 7 pages render cleanly with `st.navigation`, zero `use_container_width`, consistent ECharts visuals, clean UX for valid/invalid CSV uploads.
+- **Dependencies:** Phases 2, 4, 5. **Complexity:** High.
+
+### Phase 7: Integration and Quality Assurance
+- **Objective:** Verify the entire end-to-end application before evaluation.
+- **Tasks:**
+  - Run all unit tests (`data`, `eda`, `ml`, `predictor`, `db`).
+  - Test CSV upload (valid INR multi-purity CSV, valid USD CSV, malformed CSV, short CSV).
+  - Test all 7 Streamlit pages via headless Agent API (`--server.enableAgentApi=true`) and verify zero exceptions and zero server warnings.
+  - Check accessibility rules (`alt=`, labels, contrast, error alerts) and performance.
+  - Fix any discovered bugs/warnings and record a test report (`docs/qa_report.md`).
+- **Deliverables:** `docs/qa_report.md`, verified working application.
+- **Acceptance Criteria:** 100% passing unit tests, all 7 pages `status=ready` with clean server logs, known limitations documented.
+- **Dependencies:** Phase 6. **Complexity:** Medium.
+
+### Phase 8: Documentation and Academic Presentation
+- **Objective:** Deliver clear, viva-ready college evaluation documentation.
+- **Tasks:**
+  - Update `README.md` with setup, usage, and INR dataset instructions.
+  - Create architecture explanation + Mermaid system workflow diagram.
+  - Document dataset provenance, ML algorithms, and project limitations.
+  - Create faculty presentation outline and frequently asked viva questions with clear answers.
+- **Deliverables:** Updated `README.md`, `docs/architecture.md`, `docs/viva_and_presentation.md`.
+- **Acceptance Criteria:** Student can explain every pipeline step, metric, limitation, and design choice clearly during evaluation.
+- **Dependencies:** Phase 7. **Complexity:** Low–Medium.
+
+---
+
+## 3. Working Rules & Outstanding Issues
+
+- **Rules:** One phase at a time; wait for approval/gate check before moving forward; preserve `.git`, `.venv`, `LICENSE`, and original datasets; no fabrication; no Docker/Postgres/Mongo; never push to GitHub without explicit permission; concise phase reports covering *what, why, files changed, how to test, presentation takeaways, acceptance status*.
+- **Open issues / caveats carried forward:**
+  1. Confirm attribution/license wording for Bhavflow data in academic documentation before publishing publicly (no license file was bundled inside `archive.zip`).
+  2. `bhavflow-daily-rates.csv` contains **423 rows** (~14 months), of which **370 (87.5%) are `backfilled`** reconstructed reference prices and only **53 (12.5%) are live `recorded`**. Highlight this transparently during EDA, ML evaluation, and 90-day forecasting.
+  3. Calendar date **`2025-12-09`** remains absent upstream — never forward-fill or fabricate it silently in downstream phases.
+  4. Note for Phase 3: because `22K` and `18K` are exact linear multiples of `24K`, model comparisons should emphasize `24K` (or show clearly why relative metrics match across purities).
+  5. Note for Phase 1 follow-up cleanup: original `bhavflow-daily-rates.csv` and `archive.zip` remain preserved at project root as downloaded.
+  6. Note for Phase 7: re-verify `selected_purity` widget warning is gone in the full QA run.
