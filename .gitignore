@@ -15,6 +15,12 @@ env/
 # Streamlit secrets
 .streamlit/secrets.toml
 
+# SQLite runtime databases
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.db-journal
+
 # IDE / OS
 .vscode/
 .idea/

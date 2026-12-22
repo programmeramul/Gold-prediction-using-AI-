@@ -172,21 +172,68 @@ class TestPhase5SQLiteDB(unittest.TestCase):
         with self.assertRaises(ValueError):
             insert_historical_prices(ds_id, bad_df, db_path=self.db_path)
 
-    def test_seed_database_from_project_is_idempotent_on_prices_and_predictions(self) -> None:
-        summary = seed_database_from_project(db_path=self.db_path)
-        self.assertEqual(summary["historical_inserted"]["24K"]["inserted"], 423)
-        self.assertEqual(summary["historical_inserted"]["22K"]["inserted"], 423)
-        self.assertEqual(summary["historical_inserted"]["18K"]["inserted"], 423)
+    def test_seed_database_from_project_is_idempotent_across_all_tables(self) -> None:
+        first = seed_database_from_project(db_path=self.db_path)
+        self.assertEqual(first["historical_inserted"]["24K"]["inserted"], 423)
+        self.assertEqual(first["historical_inserted"]["22K"]["inserted"], 423)
+        self.assertEqual(first["historical_inserted"]["18K"]["inserted"], 423)
+
+        def _counts() -> dict[str, int]:
+            with connect_db(self.db_path) as conn:
+                return {
+                    t: int(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0])
+                    for t in ("datasets", "historical_gold_prices", "model_runs", "predictions")
+                }
+
+        counts_after_first = _counts()
+        runs_after_first = list_model_runs(db_path=self.db_path)
+        preds_after_first = query_predictions(db_path=self.db_path)[
+            ["purity", "forecast_date", "ml_predicted_inr_per_10g", "naive_baseline_inr_per_10g", "generated_at"]
+        ].sort_values("purity").reset_index(drop=True)
+
+        # Second full seed must NOT duplicate rows or overwrite existing model runs or predictions
+        second = seed_database_from_project(db_path=self.db_path)
+        counts_after_second = _counts()
+        runs_after_second = list_model_runs(db_path=self.db_path)
+        self.assertEqual(counts_after_first, {"datasets": 1, "historical_gold_prices": 1269, "model_runs": 1, "predictions": 3})
+        self.assertEqual(counts_after_second, counts_after_first)
+        self.assertEqual(second["model_run_id"], first["model_run_id"])
+        self.assertEqual(second["historical_inserted"]["24K"]["inserted"], 0)
+        self.assertEqual(second["historical_inserted"]["24K"]["skipped_duplicates"], 423)
+        self.assertEqual(second["saved_prediction_ids"], {"24K": None, "22K": None, "18K": None})
+        pd.testing.assert_frame_equal(runs_after_first, runs_after_second)
+
+        preds_after_second = query_predictions(db_path=self.db_path)[
+            ["purity", "forecast_date", "ml_predicted_inr_per_10g", "naive_baseline_inr_per_10g", "generated_at"]
+        ].sort_values("purity").reset_index(drop=True)
+        pd.testing.assert_frame_equal(preds_after_first, preds_after_second)
 
         hist24 = query_historical_prices(purity="24K", db_path=self.db_path)
         hist22 = query_historical_prices(purity="22K", db_path=self.db_path)
-        self.assertEqual(len(hist24), 423)
         self.assertTrue((hist24["is_scaled_view"] == 0).all())
         self.assertTrue((hist22["is_scaled_view"] == 1).all())
 
-        preds = query_predictions(db_path=self.db_path)
-        self.assertEqual(len(preds), 3)  # 24K, 22K, 18K next-day predictions
-        self.assertTrue((preds["is_actual"] == 0).all())
+        # Direct no-overwrite check on an existing prediction row
+        with connect_db(self.db_path) as conn:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO predictions (
+                    model_run_id, generated_at, as_of_date, forecast_date,
+                    horizon_step, horizon_days, purity, purity_method,
+                    ml_predicted_inr_per_10g, naive_baseline_inr_per_10g,
+                    methodology, reliability_tier, uncertainty_basis, is_actual
+                ) VALUES (?, '2026-12-22T23:59:59Z', '2026-12-22', '2026-12-23',
+                          1, 1, '24K', 'primary_24k_model', 999999.0, 123832.0,
+                          'direct_one_step_projection', 'experimental_single_step_only',
+                          'gaussian_approximated_residual_bands', 0)
+                """,
+                (first["model_run_id"],),
+            )
+            val = conn.execute(
+                "SELECT ml_predicted_inr_per_10g FROM predictions WHERE model_run_id = ? AND purity = '24K'",
+                (first["model_run_id"],),
+            ).fetchone()[0]
+            self.assertEqual(val, 124181.92)
 
 
 if __name__ == "__main__":

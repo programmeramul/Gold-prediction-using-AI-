@@ -294,10 +294,21 @@ def record_model_run(
     version = model_version or str(metadata.get("saved_at_utc", _utc_now_iso()))
     now = _utc_now_iso()
 
+    ds_id_val = int(dataset_id) if dataset_id is not None else None
     with connect_db(db_path) as conn:
+        existing = conn.execute(
+            """
+            SELECT id FROM model_runs
+            WHERE dataset_id IS ? AND model_version = ?
+            """,
+            (ds_id_val, version),
+        ).fetchone()
+        if existing is not None:
+            return int(existing["id"])
+
         cur = conn.execute(
             """
-            INSERT INTO model_runs (
+            INSERT OR IGNORE INTO model_runs (
                 dataset_id, model_name, model_version, purity, selection_scope,
                 train_start, train_end, train_target_end, test_start, test_end,
                 train_rows, test_rows, cv_rmse, test_mae, test_rmse, test_mape,
@@ -307,7 +318,7 @@ def record_model_run(
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                int(dataset_id) if dataset_id is not None else None,
+                ds_id_val,
                 str(metadata["model_name"]),
                 version,
                 str(metadata.get("purity", "24K")),
@@ -333,7 +344,14 @@ def record_model_run(
                 now,
             ),
         )
-        return int(cur.lastrowid)
+        if cur.rowcount > 0:
+            return int(cur.lastrowid)
+        row = conn.execute(
+            "SELECT id FROM model_runs WHERE dataset_id IS ? AND model_version = ?",
+            (ds_id_val, version),
+        ).fetchone()
+        assert row is not None
+        return int(row["id"])
 
 
 def list_model_runs(db_path: Path = DEFAULT_DB_PATH) -> pd.DataFrame:

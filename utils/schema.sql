@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS model_runs (
     residual_log_std REAL,
     metadata_json TEXT,
     created_at TEXT NOT NULL,
-    FOREIGN KEY (dataset_id) REFERENCES datasets (id) ON DELETE SET NULL
+    FOREIGN KEY (dataset_id) REFERENCES datasets (id) ON DELETE SET NULL,
+    UNIQUE (dataset_id, model_version)
 );
 
 CREATE TABLE IF NOT EXISTS predictions (
@@ -87,6 +88,9 @@ CREATE TABLE IF NOT EXISTS predictions (
     FOREIGN KEY (model_run_id) REFERENCES model_runs (id) ON DELETE SET NULL,
     UNIQUE (model_run_id, as_of_date, forecast_date, horizon_days, purity)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_model_runs_dataset_version
+    ON model_runs (dataset_id, model_version);
 
 CREATE INDEX IF NOT EXISTS idx_hist_date_purity
     ON historical_gold_prices (price_date, purity);

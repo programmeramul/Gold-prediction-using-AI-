@@ -1,272 +1,346 @@
-"""Forecast page: recursive multi-day horizon projection with uncertainty bands."""
+"""Page 5: Gold price prediction — next-day and exploratory multi-day forecasts with SQLite save."""
 
-import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
-from utils.data import dataframe_to_csv_bytes
-from utils.ml import MODEL_OPTIONS, generate_forecast
+from utils.db import save_forecast_batch, save_next_day_prediction
+from utils.eda import ACCENT_BLUE, GOLD_24K, MUTED_GRAY, PLOTLY_BG, PLOTLY_GRID, PLOTLY_PANEL, PLOTLY_TEXT
+from utils.predictor import (
+    SUPPORTED_HORIZONS,
+    UNCERTAINTY_CAVEAT,
+    forecast_to_csv_bytes,
+    generate_experimental_forecast,
+    predict_next_day,
+)
 from utils.state import (
-    column_price_format,
-    echarts_price_format,
-    format_price,
+    format_inr,
     get_active_dataset,
-    run_cached_training,
+    get_cached_predictor,
+    get_latest_registered_model_run_id,
 )
 
-df, source_label, _, meta = get_active_dataset()
-px_fmt = echarts_price_format(meta)
-col_fmt = column_price_format(meta)
+active_df, source_label, _, active_meta = get_active_dataset()
+is_uploaded = bool(st.session_state.get("data_is_uploaded", False))
 
 st.caption(
-    f"Recursive multi-day forecast on **{source_label}** with empirical residual uncertainty intervals. "
-    "Use for educational exploration — not financial advice."
+    "Generates experimental forecasts using the **persisted 24K Ridge model** "
+    "(`models/gold_24k_best_model.joblib`, zero retraining). "
+    "Predicted values are strictly distinguished from actual market observations."
 )
 
-# Ensure models are trained using current shared settings
-active_models = tuple(st.session_state.get("selected_models") or MODEL_OPTIONS[:3])
-try:
-    eval_bundle = run_cached_training(
-        df=df,
-        selected_models=active_models,
-        test_size_pct=int(st.session_state["test_size_pct"]),
-        ridge_alpha=float(st.session_state["ridge_alpha"]),
-        n_estimators=int(st.session_state["n_estimators"]),
-        max_depth=int(st.session_state["max_depth"]),
-        gb_max_depth=int(st.session_state["gb_max_depth"]),
-        learning_rate=float(st.session_state["learning_rate"]),
+if active_meta.currency_code != "INR" and not is_uploaded:
+    st.warning(
+        f"Active sidebar dataset is **{active_meta.currency_code} {active_meta.unit_label}** "
+        "(demo). The saved Ridge model was trained on **Indian 24K INR/10g** data — switch "
+        "the sidebar to `bhavflow-daily-rates.csv` for meaningful INR forecasts.",
+        icon=":material/warning:",
+        title="Currency mismatch notice",
     )
-except ValueError as err:
-    st.error(str(err), icon=":material/error:", title="Cannot generate forecast")
+
+try:
+    artifact = get_cached_predictor()
+except Exception as exc:
+    st.error(str(exc), icon=":material/error:", title="Saved 24K model unavailable")
     st.stop()
 
-results = eval_bundle["results"]
-leaderboard: pd.DataFrame = eval_bundle["leaderboard"]
-default_model = next(
-    (name for name in leaderboard["Model"].tolist() if name in results),
-    next(iter(results.keys())),
-)
-
+# Controls row
 with st.container(border=True):
-    c1, c2, c3, c4 = st.columns([2, 1.3, 1.3, 1.2], vertical_alignment="bottom")
-    chosen_model_name = c1.selectbox(
-        "Forecast model",
-        list(results.keys()),
-        index=list(results.keys()).index(default_model),
-        key="forecast_model_name",
+    c1, c2, c3 = st.columns([1.2, 1.4, 1.2], vertical_alignment="bottom")
+    purity = c1.segmented_control(
+        "Output purity",
+        ["24K", "22K", "18K"],
+        default="24K",
+        required=True,
+        key="pred_purity",
     )
-    horizon_days = c2.slider(
-        "Horizon (trading days)",
-        min_value=5,
-        max_value=90,
-        value=30,
-        step=5,
-        key="forecast_horizon_days",
+    horizon_days = c2.segmented_control(
+        "Forecast horizon (steps)",
+        list(SUPPORTED_HORIZONS),
+        default=7,
+        required=True,
+        format_func=lambda d: "Next day (1d)" if d == 1 else f"{d}d (exploratory)",
+        key="pred_horizon_days",
     )
-    monthly_scenario = c3.slider(
-        "What-if drift (%/month)",
-        min_value=-5.0,
-        max_value=5.0,
-        value=0.0,
-        step=0.25,
-        help="Optional macro stress test added on top of the model's predicted daily return.",
-        key="forecast_scenario_drift",
-    )
-    lookback_days = c4.segmented_control(
-        "History shown",
+    history_window = c3.segmented_control(
+        "History shown in chart",
         [60, 120, 252],
-        default=120,
+        default=90,
         required=True,
         format_func=lambda d: f"{d}d",
-        key="forecast_lookback",
+        key="pred_history_window",
     )
 
-chosen_result = results[chosen_model_name]
-forecast_df = generate_forecast(
-    df=df,
-    estimator=chosen_result.estimator,
-    horizon_days=int(horizon_days),
-    residual_log_std=chosen_result.residual_log_std,
-    monthly_scenario_pct=float(monthly_scenario),
-    freq="D" if meta.is_seven_day else "B",
+# Compute 24K-based history frame cleanly (avoid double-scaling if user picked 22K/18K in sidebar)
+base_df = active_df[["date", "close"]].copy()
+if active_meta.purity_label == "22K":
+    base_df["close"] = base_df["close"] * (24.0 / 22.0)
+elif active_meta.purity_label == "18K":
+    base_df["close"] = base_df["close"] * (24.0 / 18.0)
+
+try:
+    next_day = predict_next_day(base_df, artifact=artifact, purity=purity)
+    fc_df, fc_info = generate_experimental_forecast(
+        base_df, horizon_days=int(horizon_days), artifact=artifact, purity=purity
+    )
+except ValueError as err:
+    st.error(str(err), icon=":material/error:", title="Prediction validation failed")
+    st.stop()
+
+st.warning(
+    "Ridge is the **best ML candidate by CV RMSE** but did **not** beat the naive last-price "
+    "baseline (`CV RMSE ₹2,553` vs `₹2,488`; `test RMSE ₹2,020` vs `₹1,900`). "
+    + (
+        f"A **{horizon_days}-day** horizon applies the 1-day model recursively — **errors compound "
+        "and results are exploratory only, NOT reliable forecasts.**"
+        if horizon_days > 1
+        else "Single-step output is experimental and not financial advice."
+    ),
+    icon=":material/warning:",
+    title="Experimental forecast — not actual market prices",
 )
 
-last_actual = float(df["close"].iloc[-1])
-end_p50 = float(forecast_df["p50"].iloc[-1])
-end_p10 = float(forecast_df["p10"].iloc[-1])
-end_p90 = float(forecast_df["p90"].iloc[-1])
-end_pct = end_p50 / last_actual - 1.0
-
+# Next-day headline KPI row
 with st.container(horizontal=True):
     st.metric(
-        "Current close",
-        format_price(last_actual, meta),
-        df["date"].iloc[-1].strftime("%Y-%m-%d"),
+        f"Last actual ({next_day.as_of_date})",
+        format_inr(next_day.last_actual_inr_per_10g),
+        f"{purity} · {next_day.purity_method.replace('_', ' ')}",
         delta_color="off",
         border=True,
     )
     st.metric(
-        f"{horizon_days}-day projected close",
-        format_price(end_p50, meta),
-        f"{end_pct * 100:+.2f}%",
-        delta_description=f"{format_price(end_p50 - last_actual, meta, signed=True)} vs. today",
+        f"Next-day ML ({next_day.target_date})",
+        format_inr(next_day.ml_predicted_inr_per_10g),
+        f"{next_day.ml_predicted_pct_change:+.2f}%",
+        delta_description=f"{format_inr(next_day.ml_minus_naive_inr_per_10g, signed=True)} vs naive",
         border=True,
     )
     st.metric(
-        "80% interval low (p10)",
-        format_price(end_p10, meta),
-        f"{(end_p10 / last_actual - 1.0) * 100:+.2f}%",
+        "Naive baseline (last price)",
+        format_inr(next_day.naive_baseline_inr_per_10g),
+        "0.00% change",
+        delta_description="strongest overall benchmark",
         delta_color="off",
         border=True,
     )
     st.metric(
-        "80% interval high (p90)",
-        format_price(end_p90, meta),
-        f"{(end_p90 / last_actual - 1.0) * 100:+.2f}%",
+        "Approx. 80% residual band",
+        f"{format_inr(next_day.band_80_low_inr_per_10g, decimals=0)} – {format_inr(next_day.band_80_high_inr_per_10g, decimals=0)}",
+        "Gaussian-approx.",
+        delta_description="not a guaranteed CI",
         delta_color="off",
         border=True,
     )
 
-# Prepare combined history + forecast dataset for ECharts fan chart
-hist_tail = df[["date", "close"]].tail(int(lookback_days)).copy()
-hist_tail = hist_tail.rename(columns={"close": "actual"})
-hist_tail["p50"] = np.nan
-hist_tail["p10"] = np.nan
-hist_tail["p90"] = np.nan
-hist_tail["band_80_width"] = np.nan
-hist_tail["p025"] = np.nan
-hist_tail["band_95_width"] = np.nan
+# Interactive Plotly fan chart separating historical actuals from experimental predictions
+hist_tail = base_df.sort_values("date").tail(int(history_window)).copy()
+scale = 1.0 if purity == "24K" else (22.0 / 24.0 if purity == "22K" else 18.0 / 24.0)
+hist_tail["display_price"] = hist_tail["close"] * scale
+fc_dates = pd.to_datetime(fc_df["date"])
 
-# Bridge the last actual point onto the forecast series so the curve connects cleanly
-bridge = pd.DataFrame(
-    {
-        "date": [hist_tail["date"].iloc[-1]],
-        "actual": [np.nan],
-        "p50": [last_actual],
-        "p10": [last_actual],
-        "p90": [last_actual],
-        "band_80_width": [0.0],
-        "p025": [last_actual],
-        "band_95_width": [0.0],
-    }
+fig = go.Figure()
+
+# 95% Gaussian-approximated residual band
+fig.add_trace(
+    go.Scatter(
+        x=pd.concat([fc_dates, fc_dates[::-1]], ignore_index=True),
+        y=pd.concat([fc_df["band_95_high"], fc_df["band_95_low"][::-1]], ignore_index=True),
+        fill="toself",
+        fillcolor="rgba(96, 165, 250, 0.12)",
+        line=dict(color="rgba(0,0,0,0)"),
+        hoverinfo="skip",
+        name="95% Gaussian-approx. band",
+    )
 )
-fc_plot = forecast_df[
-    ["date", "p50", "p10", "p90", "band_80_width", "p025", "band_95_width"]
-].copy()
-fc_plot["actual"] = np.nan
+# 80% Gaussian-approximated residual band
+fig.add_trace(
+    go.Scatter(
+        x=pd.concat([fc_dates, fc_dates[::-1]], ignore_index=True),
+        y=pd.concat([fc_df["band_80_high"], fc_df["band_80_low"][::-1]], ignore_index=True),
+        fill="toself",
+        fillcolor="rgba(251, 191, 36, 0.20)",
+        line=dict(color="rgba(0,0,0,0)"),
+        hoverinfo="skip",
+        name="80% Gaussian-approx. band",
+    )
+)
+# Historical actual/reference series
+fig.add_trace(
+    go.Scatter(
+        x=hist_tail["date"],
+        y=hist_tail["display_price"],
+        name="Historical actual/reference",
+        mode="lines",
+        line=dict(color=GOLD_24K, width=2.2),
+        hovertemplate="%{x|%Y-%m-%d}<br>Historical: ₹%{y:,.2f}<extra></extra>",
+    )
+)
+# Bridge point to connect curve cleanly visually without overwriting actuals
+bridge_x = pd.concat([pd.Series([hist_tail["date"].iloc[-1]]), fc_dates], ignore_index=True)
+bridge_ml_y = pd.concat(
+    [pd.Series([hist_tail["display_price"].iloc[-1]]), fc_df["ml_predicted_inr_per_10g"]],
+    ignore_index=True,
+)
+bridge_naive_y = pd.concat(
+    [pd.Series([hist_tail["display_price"].iloc[-1]]), fc_df["naive_baseline_inr_per_10g"]],
+    ignore_index=True,
+)
 
-combined = pd.concat([hist_tail, bridge, fc_plot], ignore_index=True)
+fig.add_trace(
+    go.Scatter(
+        x=bridge_x,
+        y=bridge_ml_y,
+        name=f"Experimental ML ({horizon_days}d, is_actual=0)",
+        mode="lines+markers" if horizon_days <= 7 else "lines",
+        line=dict(color=ACCENT_BLUE, width=2.2, dash="dash"),
+        hovertemplate="%{x|%Y-%m-%d}<br>ML predicted: ₹%{y:,.2f}<extra></extra>",
+    )
+)
+fig.add_trace(
+    go.Scatter(
+        x=bridge_x,
+        y=bridge_naive_y,
+        name="Naive baseline (last price)",
+        mode="lines",
+        line=dict(color=MUTED_GRAY, width=1.6, dash="dot"),
+        hovertemplate="%{x|%Y-%m-%d}<br>Naive baseline: ₹%{y:,.2f}<extra></extra>",
+    )
+)
 
-hidden_band_base = {
-    "type": "line",
-    "showSymbol": False,
-    "stackStrategy": "all",
-    "tooltip": {"show": False},
-    "lineStyle": {"width": 0},
-}
+fig.update_layout(
+    title=dict(
+        text=f"{purity} gold: historical vs. {horizon_days}-step experimental forecast (₹/10g)",
+        font=dict(color=PLOTLY_TEXT, size=15),
+    ),
+    paper_bgcolor=PLOTLY_BG,
+    plot_bgcolor=PLOTLY_PANEL,
+    font=dict(color=PLOTLY_TEXT, size=12),
+    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
+    margin=dict(l=68, r=24, t=64, b=48),
+    height=420,
+    hovermode="x unified",
+    xaxis=dict(gridcolor=PLOTLY_GRID, linecolor=PLOTLY_GRID, zeroline=False),
+    yaxis=dict(
+        title="Price (₹/10g)",
+        gridcolor=PLOTLY_GRID,
+        linecolor=PLOTLY_GRID,
+        zeroline=False,
+        tickprefix="₹",
+        tickformat=",.0f",
+    ),
+)
 
 with st.card(
-    f"Gold price projection ({chosen_model_name})",
+    "Historical vs. experimental forecast",
     icon=":material/query_stats:",
-    caption="Historical close with median forecast plus 80% and 95% expanding empirical bands",
+    caption=(
+        f"Date steps: {fc_info['date_step_type'].replace('_', ' ')} "
+        f"(Indian holidays modeled: {fc_info['indian_holidays_considered']})"
+    ),
 ):
-    st.echarts_chart(
-        {
-            "legend": {"data": ["Historical close", "Median forecast", "80% band", "95% band"]},
-            "tooltip": {"trigger": "axis", "valueFormatter": px_fmt},
-            "grid": {"left": 68, "right": 24, "top": 40, "bottom": 68},
-            "dataset": {"source": combined},
-            "xAxis": {"type": "time"},
-            "yAxis": {"type": "value", "scale": True, "axisLabel": {"formatter": px_fmt}},
-            "dataZoom": [{"type": "inside"}, {"type": "slider", "height": 20, "bottom": 12}],
-            "series": [
-                {
-                    **hidden_band_base,
-                    "name": "95% band",
-                    "stack": "band95",
-                    "encode": {"x": "date", "y": "p025"},
-                },
-                {
-                    **hidden_band_base,
-                    "name": "95% band",
-                    "stack": "band95",
-                    "areaStyle": {"opacity": 0.12},
-                    "encode": {"x": "date", "y": "band_95_width"},
-                },
-                {
-                    **hidden_band_base,
-                    "name": "80% band",
-                    "stack": "band80",
-                    "encode": {"x": "date", "y": "p10"},
-                },
-                {
-                    **hidden_band_base,
-                    "name": "80% band",
-                    "stack": "band80",
-                    "areaStyle": {"opacity": 0.22},
-                    "encode": {"x": "date", "y": "band_80_width"},
-                },
-                {
-                    "type": "line",
-                    "name": "Historical close",
-                    "showSymbol": False,
-                    "lineStyle": {"width": 2.2},
-                    "encode": {"x": "date", "y": "actual"},
-                },
-                {
-                    "type": "line",
-                    "name": "Median forecast",
-                    "showSymbol": False,
-                    "lineStyle": {"width": 2.2, "type": "dashed"},
-                    "encode": {
-                        "x": "date",
-                        "y": "p50",
-                        "tooltip": ["p90", "p50", "p10"],
-                    },
-                },
-            ],
-        },
-        height=400,
+    st.plotly_chart(
+        fig,
         alt=(
-            f"{horizon_days}-day gold price forecast from {chosen_model_name}, "
-            f"median reaching {format_price(end_p50, meta)} with 80% range "
-            f"{format_price(end_p10, meta)} to {format_price(end_p90, meta)}"
+            f"Historical {purity} gold close followed by {horizon_days}-step experimental Ridge "
+            f"forecast, naive baseline, and Gaussian-approximated 80% and 95% residual bands"
         ),
     )
 
+# Forecast table + explicit export & idempotent SQLite save
 with st.card(
-    "Forecast schedule",
-    icon=":material/calendar_month:",
-    caption="Business-day projections with 80% (p10–p90) and 95% (p02.5–p97.5) intervals",
-) as fc_card:
-    export_df = forecast_df[["date", "step", "p025", "p10", "p50", "p90", "p975", "daily_return_pct"]]
-    fc_card.header_extras.download_button(
-        "Export forecast CSV",
-        data=dataframe_to_csv_bytes(export_df),
-        file_name=f"gold_forecast_{horizon_days}d.csv",
+    f"Forecast schedule ({horizon_days} step{'s' if horizon_days > 1 else ''}, is_actual = 0)",
+    icon=":material/table_rows:",
+    caption=f"Methodology: {fc_info['methodology']} · Reliability: {fc_info['reliability_tier']}",
+) as tbl_card:
+    tbl_card.header_extras.download_button(
+        "Export CSV",
+        data=forecast_to_csv_bytes(fc_df),
+        file_name=f"gold_{purity.lower()}_forecast_{horizon_days}d.csv",
         mime="text/csv",
         icon=":material/download:",
     )
     st.dataframe(
-        export_df,
+        fc_df[
+            [
+                "date",
+                "step",
+                "purity",
+                "ml_predicted_inr_per_10g",
+                "naive_baseline_inr_per_10g",
+                "ml_minus_naive_inr_per_10g",
+                "band_80_low",
+                "band_80_high",
+                "band_95_low",
+                "band_95_high",
+                "is_actual",
+            ]
+        ],
         hide_index=True,
-        height=310,
+        height=300,
         column_config={
-            "date": st.column_config.DateColumn("Date", format="YYYY-MM-DD"),
-            "step": st.column_config.NumberColumn("Day +", format="%d"),
-            "p025": st.column_config.NumberColumn("95% low", format=col_fmt),
-            "p10": st.column_config.NumberColumn("80% low", format=col_fmt),
-            "p50": st.column_config.NumberColumn("Projected close", format=col_fmt),
-            "p90": st.column_config.NumberColumn("80% high", format=col_fmt),
-            "p975": st.column_config.NumberColumn("95% high", format=col_fmt),
-            "daily_return_pct": st.column_config.NumberColumn("Step return", format="%+.3f%%"),
+            "ml_predicted_inr_per_10g": st.column_config.NumberColumn("ML predicted", format="₹%.2f"),
+            "naive_baseline_inr_per_10g": st.column_config.NumberColumn("Naive baseline", format="₹%.2f"),
+            "ml_minus_naive_inr_per_10g": st.column_config.NumberColumn("ML − naive", format="₹%+.2f"),
+            "band_80_low": st.column_config.NumberColumn("80% low*", format="₹%.2f"),
+            "band_80_high": st.column_config.NumberColumn("80% high*", format="₹%.2f"),
+            "band_95_low": st.column_config.NumberColumn("95% low*", format="₹%.2f"),
+            "band_95_high": st.column_config.NumberColumn("95% high*", format="₹%.2f"),
+            "is_actual": st.column_config.CheckboxColumn("Actual?"),
         },
-        alt=f"Daily forecast values and confidence bounds over next {horizon_days} trading days",
+        alt=f"Experimental {horizon_days}-step {purity} gold predictions and naive baseline",
     )
 
-st.warning(
-    "Market prices react to macroeconomic shocks, interest rates, currency moves, and geopolitical events "
-    "that univariate price-history models cannot foresee. Treat forecasts as illustrative analysis only.",
-    icon=":material/info:",
-    title="Important disclaimer",
-)
+# Explicit user-action save to SQLite (disabled when viewing an uploaded CSV to keep isolation strict!)
+with st.container(border=True):
+    st.markdown("#### :material/save: Save prediction to SQLite history")
+    if is_uploaded:
+        st.info(
+            "Saving is disabled while an uploaded CSV is active so session uploads remain strictly "
+            "isolated from `data/gold_ai.db`.",
+            icon=":material/shield:",
+        )
+    elif active_meta.currency_code != "INR":
+        st.info(
+            "Saving is disabled for non-INR demo datasets.",
+            icon=":material/shield:",
+        )
+    else:
+        st.caption(
+            "Saves strictly into the `predictions` table (`is_actual = 0`). "
+            "Duplicate entries are skipped idempotently (`INSERT OR IGNORE`) — existing records are never overwritten."
+        )
+        if st.button(
+            f"Save {purity} {horizon_days}-day forecast to SQLite",
+            type="primary",
+            icon=":material/database:",
+            key="btn_save_forecast_db",
+        ):
+            model_run_id = get_latest_registered_model_run_id()
+            if horizon_days == 1:
+                inserted_id = save_next_day_prediction(
+                    next_day,
+                    model_run_id=model_run_id,
+                    date_step_type=fc_info["date_step_type"],
+                )
+                if inserted_id is not None:
+                    st.success(
+                        f"Saved next-day {purity} prediction (id={inserted_id}, `is_actual=0`).",
+                        icon=":material/check_circle:",
+                    )
+                else:
+                    st.info(
+                        "Identical next-day prediction already exists in SQLite — skipped without overwriting.",
+                        icon=":material/info:",
+                    )
+            else:
+                res = save_forecast_batch(fc_df, fc_info, model_run_id=model_run_id)
+                st.success(
+                    f"Inserted **{res['inserted']}** new row(s); skipped **{res['skipped_duplicates']}** existing duplicate(s) without overwriting.",
+                    icon=":material/check_circle:",
+                )
+
+with st.expander("Uncertainty & date-step caveats", icon=":material/menu_book:"):
+    st.markdown(f"- **Gaussian-approximated residual bands (`*`):** {UNCERTAINTY_CAVEAT}")
+    for lim in fc_info["limitations"]:
+        st.markdown(f"- {lim}")
