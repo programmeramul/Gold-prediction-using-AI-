@@ -1,0 +1,65 @@
+{
+  "saved_at_utc": "2026-12-22T13:02:20.742311+00:00",
+  "model_name": "Ridge regression",
+  "selection_scope": "best_ml_candidate_below_naive_baseline",
+  "selection_note": "Ridge regression is the best ML candidate by TimeSeriesSplit CV RMSE but does NOT beat the naive last-price baseline (naive baseline is the best overall predictor).",
+  "target": "next-day log return (reconstructed to price via base_close * exp(pred_ret))",
+  "purity": "24K",
+  "currency": "INR",
+  "unit": "per 10g",
+  "dataset_name": "gold_24k_inr_per_10g.csv",
+  "feature_columns": [
+    "daily_pct_change",
+    "lag_1_ret",
+    "lag_2_ret",
+    "lag_3_ret",
+    "ma_ratio_7",
+    "ma_ratio_14",
+    "ma_ratio_20",
+    "rolling_vol_14d",
+    "rolling_vol_20d",
+    "dow_sin",
+    "dow_cos"
+  ],
+  "supervised_rows": 401,
+  "excluded_gap_rows": 1,
+  "train_rows": 320,
+  "test_rows": 81,
+  "train_start": "2025-11-14",
+  "train_end": "2026-10-01",
+  "train_target_end": "2026-10-02",
+  "test_start": "2026-10-03",
+  "test_end": "2026-12-22",
+  "train_basis_counts": {
+    "backfilled": 320
+  },
+  "test_basis_counts": {
+    "recorded": 53,
+    "backfilled": 28
+  },
+  "metrics": {
+    "cv_mae_mean": 1803.4763,
+    "cv_rmse_mean": 2553.3263,
+    "cv_rmse_std": 563.4886,
+    "train_mae": 1546.1518,
+    "train_rmse": 2331.1544,
+    "train_r2": 0.947998,
+    "test_mae": 1440.2923,
+    "test_rmse": 2019.8876,
+    "test_mape": 0.010798,
+    "test_r2": 0.952698,
+    "directional_accuracy": 0.419753,
+    "residual_log_std": 0.014895,
+    "overfit_ratio": 0.8665
+  },
+  "baseline": {
+    "cv_rmse": 2487.9803,
+    "test_mae": 1311.7037,
+    "test_rmse": 1900.4925,
+    "test_mape": 0.009835,
+    "test_r2": 0.958125
+  },
+  "beats_baseline_cv": false,
+  "beats_baseline_test": false,
+  "disclaimer": "Experimental academic model trained on 423 daily benchmark rows (370 backfilled, 53 recorded). Does not reliably predict future market prices."
+}

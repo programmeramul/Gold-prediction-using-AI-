@@ -2,7 +2,7 @@
 
 **Project location:** `C:\Users\hooli\OneDrive\Documents\Gold Prrediction using AI`  
 **Academic context:** Engineering mini-project (SQLite + scikit-learn + Streamlit 1.69.0)  
-**Current status:** **Phase 1 complete** — awaiting review & approval to begin **Phase 2**.
+**Current status:** **Phase 4 complete** — awaiting review & approval to begin **Phase 5**.
 
 ---
 
@@ -113,9 +113,9 @@ flowchart LR
 | Phase | Name | Dependencies | Complexity | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Dataset Research & Data Engineering | None | Medium | **Complete** |
-| 2 | Exploratory Data Analysis (EDA) | Phase 1 | Low–Medium | Not started |
-| 3 | Machine Learning Development | Phase 1 | Medium | Not started |
-| 4 | Prediction Engine | Phase 3 | Medium | Not started |
+| 2 | Exploratory Data Analysis (EDA) | Phase 1 | Low–Medium | **Complete** |
+| 3 | Machine Learning Development | Phase 1 | Medium | **Complete** |
+| 4 | Prediction Engine | Phase 3 | Medium | **Complete** |
 | 5 | SQLite Database Integration | Phases 1, 3, 4 | Medium | Not started |
 | 6 | Streamlit 7-Page Dashboard | Phases 2, 4, 5 | High | Not started |
 | 7 | Integration & Quality Assurance | Phase 6 | Medium | Not started |
@@ -148,37 +148,67 @@ flowchart LR
   - [x] All relevant tests pass.
 - **Dependencies:** None. **Complexity:** Medium.
 
-### Phase 2: Exploratory Data Analysis
+### Phase 2: Exploratory Data Analysis — **COMPLETE**
 - **Objective:** Quantify and summarize Indian gold-price behavior across time.
-- **Tasks:**
-  - Build `utils/eda.py` computing price trends, monthly/yearly comparisons, daily % returns, SMAs (20/50/200), rolling volatility, price distribution stats (mean, median, skew, kurtosis), and IQR/z-score outliers.
-  - Produce a concise EDA findings summary (`docs/eda_findings.md`).
-  - Prepare reusable dataframe outputs for interactive dashboard charts (ECharts).
-- **Deliverables:** `utils/eda.py`, `docs/eda_findings.md`, EDA unit tests.
-- **Acceptance Criteria:** All stats computed purely from cleaned real data; outliers flagged without silently deleting them; tests pass.
+- **Completed Deliverables:**
+  - `utils/eda.py` — Pure EDA module supporting separate `24K`, `22K`, and `18K` analysis: daily % returns, log returns, strict 7/20/50/200-day SMAs, rolling 14/30-day annualized volatility (`√365` for 7-day calendar series), non-destructive IQR/z-score outlier detection, partial-month/year flagging, `backfilled` vs `recorded` descriptive comparison, purity relationship matrix, and 5 dark-navy-and-gold interactive Plotly figure builders.
+  - `docs/eda_findings.md` — Complete report of real computed statistics for `24K`/`22K`/`18K`, MA coverage, monthly/yearly trends with partial-period flags, 39 flagged return outliers (5 with `|z| >= 3.0`, 0 following `2025-12-09`), `backfilled` vs `recorded` comparison (no significance claims), and 423-row limitations.
+  - `tests/test_eda.py` — 6 unit tests covering MA `min_periods`, multi-purity stats, partial flags, non-destructive outlier detection, basis/purity checks, and all 5 Plotly figures.
+- **Verification Results:**
+  - Full test suite (`tests/test_ml_and_data.py` + `tests/test_eda.py`): **17/17 passed in 1.284s** (zero warnings).
+  - Existing Streamlit dashboard architecture preserved untouched (Plotly builders ready for Phase 6 EDA page integration).
+- **Acceptance Criteria:**
+  - [x] `24K`, `22K`, and `18K` analyzed separately from cleaned Phase 1 CSVs.
+  - [x] Daily % returns, 7/20/50/200-day SMAs, and rolling volatility computed.
+  - [x] Outliers flagged without deleting genuine price movements.
+  - [x] Partial months (`2025-10`, `2025-12`, `2026-12`) and partial years (`2025`: 18.4%, `2026`: 97.5%) flagged explicitly.
+  - [x] `backfilled` vs `recorded` distinguished with no unfounded significance claims.
+  - [x] Interactive Plotly visualizations created and verified.
+  - [x] All tests pass with zero fabricated observations.
 - **Dependencies:** Phase 1. **Complexity:** Low–Medium.
 
-### Phase 3: Machine Learning Development
-- **Objective:** Train, compare, and persist leak-free scikit-learn models on verified 24K (and optionally 22K/18K) INR/10g data.
-- **Tasks:**
-  - Keep/refine lag, moving-average ratio, volatility, RSI, and cyclical calendar features (`utils/ml.py`).
-  - Compare **Ridge regression**, **Random forest**, **Gradient boosting**, and **Extra trees** against the naive last-price baseline using a strict chronological split.
-  - Add justified lightweight hyperparameter search (TimeSeriesSplit only — no random K-fold) if it improves out-of-sample RMSE/MAE without overfitting on 423 rows.
-  - Save the best trained model artifact + metadata via `joblib` under `models/`.
-  - Record evaluation metrics (MAE, RMSE, MAPE, R², directional accuracy) and residual diagnostics.
-- **Deliverables:** Updated `utils/ml.py`, `models/` saved model artifact & metadata JSON, evaluation report/tests.
-- **Acceptance Criteria:** Zero leakage verified by test; metrics computed in INR/10g; baseline comparison clearly shown; model loads back identically from disk.
+### Phase 3: Machine Learning Development — **COMPLETE**
+- **Objective:** Train, compare, and persist leak-free scikit-learn models on verified 24K (plus separate 22K/18K runs) INR/10g data.
+- **Completed Deliverables:**
+  - `utils/ml.py` — Lean 11-feature stationary set (`daily_pct_change`, `lag_1..3_ret`, `ma_ratio_7/14/20`, `rolling_vol_14d/20d`, cyclical `dow_sin/cos`). Excludes calendar-gap crossings (`2025-12-08 → 2025-12-10`, `excluded_gap_rows = 1`) consistently across train/CV/test → **`401` strictly 1-calendar-day supervised rows** (`320` train / `81` test). Added 5-fold expanding-window `TimeSeriesSplit` CV, train/test overfitting diagnostics, `save_trained_model()` / `load_saved_model()` (`joblib`) with `selection_scope` and `train_target_end`, and 4 diagnostic Plotly builders.
+  - `models/gold_24k_best_model.joblib` (`Pipeline(StandardScaler, Ridge(alpha=50))`) + `models/gold_24k_best_model_metadata.json` (`selection_scope: "best_ml_candidate_below_naive_baseline"`).
+  - `docs/model_evaluation.md` & `docs/phase3_review.md` — Honest evaluation & independent audit identifying **24K as primary model dataset** and **22K/18K as scaled purity views** (`22/24`, `18/24`).
+  - `tests/test_phase3_ml.py` — 8 unit tests including gap-row exclusion (`(next_date - date) == 1 day`), strict no-future-leakage shock test, metadata `selection_scope` / `train_target_end`, and `joblib` round-trip.
+- **Key Honest Results (24K, 401 rows: 320 train / 81 hold-out test):**
+  - **Naive baseline (last price):** CV RMSE **`₹2,488`** | Test MAE **`₹1,312`** | Test RMSE **`₹1,900`** | MAPE **`0.98%`** | Price R² **`0.9581`**
+  - **Ridge regression** *(best ML candidate; below baseline)*: CV RMSE `₹2,553 ± ₹563` | Test MAE `₹1,440` | Test RMSE `₹2,020` | MAPE `1.08%` | Price R² `0.9527` | Dir. acc. `42.0%`
+  - **Extra trees / Gradient boosting / Random forest:** CV RMSE `₹2,575` / `₹2,600` / `₹2,615` — **none beat the naive baseline.**
+- **Verification Results:**
+  - Full test suite (`test_ml_and_data` + `test_eda` + `test_phase3_ml`): **25/25 passed in 2.736s** (zero warnings).
+  - Unrelated dashboard pages left untouched.
+- **Acceptance Criteria:**
+  - [x] `24K` primary model dataset; `22K` and `18K` documented as purity-scaled views.
+  - [x] Strict chronological split, zero shuffling, calendar-gap row excluded (`2025-12-08 → 2025-12-10`), leakage prevented and tested.
+  - [x] Lean 11-feature engineering justified for ~423-row sample.
+  - [x] All 4 regressors + naive baseline compared on identical 81 test rows with `TimeSeriesSplit` CV.
+  - [x] Honest performance reporting (`selection_scope: "best_ml_candidate_below_naive_baseline"`; high price `R²` explained).
+  - [x] Best CV-validated ML model saved and reload-verified with `joblib` + metadata JSON (`train_target_end: "2026-10-02"`).
+  - [x] All 25 tests pass.
 - **Dependencies:** Phase 1. **Complexity:** Medium.
 
-### Phase 4: Prediction Engine
-- **Objective:** Produce reproducible experimental forecasts with honest uncertainty estimates.
-- **Tasks:**
-  - Build/refactor `utils/predictor.py` (wrapping `generate_forecast`) supporting exact horizons: **next-day (1d), 7-day, 30-day, and 90-day**.
-  - Support purity-specific forecasts (`24K`, `22K`, `18K`) with expanding empirical 80%/95% residual bands.
-  - Provide actual-vs-predicted comparison helpers and CSV export formatting.
-  - Document limitations of recursive forecasting (compounding errors, missing macro shocks, backfilled history) in code/docs.
-- **Deliverables:** `utils/predictor.py`, forecast validation tests.
-- **Acceptance Criteria:** All 4 horizons run deterministically, intervals stay properly ordered (`p02.5 ≤ p10 ≤ p50 ≤ p90 ≤ p97.5`), no guaranteed-accuracy claims, tests pass.
+### Phase 4: Prediction Engine — **COMPLETE**
+- **Objective:** Produce reproducible experimental forecasts with honest uncertainty estimates from the saved 24K Ridge model and naive baseline.
+- **Completed Deliverables:**
+  - `utils/predictor.py` — Validates saved `.joblib` model + metadata schema/feature ordering, validates input dates/prices/gaps without fabricating data, implements direct next-day prediction (`predict_next_day`), exploratory configurable horizons (`1, 7, 30, 90` days via `generate_experimental_forecast`, explicitly tagged `experimental_recursive_one_step` / `exploratory_only_compounds_error` for `h > 1`), exact `22K`/`18K` purity scaling from `24K`, naive baseline pairing on every output, **Gaussian-approximated residual bands** (`residual_log_std = 0.014895`, approximate — not guaranteed confidence intervals), explicit calendar-day (`freq="D"`) vs weekday (`freq="B"`) metadata (`indian_holidays_considered=False`), and CSV export helper.
+  - `docs/prediction_methodology.md` — Documents validation pipeline, calendar-day date-generation audit (`2026-12-23` → `2026-12-29` includes Sat/Sun/Dec 25; no Indian holiday calendar), direct vs recursive horizon caveats, purity scaling, Gaussian-approximated residual band limitations (heavy tails), and honest baseline verdict.
+  - `tests/test_phase4_predictor.py` — 6 unit tests covering artifact loading & bad metadata, exact formula match vs saved estimator, purity scaling & invalid purity, all 4 horizons + invalid horizons + CSV export, invalid input edge cases (empty, missing cols, `<21` rows, duplicates, NaN, negative, unparseable date), and unsorted-input invariance.
+- **Example Output (`24K`, as of `2026-12-22`, INR/10g):**
+  - **Next-day (`2026-12-23`):** ML `₹124,181.92` (`+0.28%`, `+₹349.92` vs naive) | Naive baseline `₹123,832.00` | Approx. 80% band `₹121,833.84 – ₹126,575.26` | Approx. 95% band `₹120,608.94 – ₹127,860.75` (`is_actual=False`, `selection_scope="best_ml_candidate_below_naive_baseline"`).
+- **Verification Results:**
+  - Complete test suite (`test_ml_and_data` + `test_eda` + `test_phase3_ml` + `test_phase4_predictor`): **31/31 passed in 3.720s** (zero warnings).
+- **Acceptance Criteria:**
+  - [x] Uses persisted 24K Ridge model + metadata JSON.
+  - [x] Next-day prediction uses exact Phase 3 feature pipeline.
+  - [x] Multi-day horizons (`1/7/30/90`) explicitly labelled as exploratory recursive iterations (not reliable).
+  - [x] Naive last-price baseline returned alongside every prediction in INR per 10 g.
+  - [x] Predictions clearly flagged `is_actual=False` with Gaussian-approximated residual bands & heavy-tail caveats.
+  - [x] Forecast date-step behavior documented (calendar days `freq="D"` incl. weekends for Bhavflow; no Indian holiday calendar).
+  - [x] Complete input/model validation + automated tests pass.
 - **Dependencies:** Phase 3. **Complexity:** Medium.
 
 ### Phase 5: SQLite Database Integration
