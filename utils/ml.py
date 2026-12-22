@@ -49,14 +49,14 @@ MODEL_OPTIONS: list[str] = [
     "Extra trees",
 ]
 
-PLOTLY_BG = "#0F172A"
-PLOTLY_PANEL = "#1E293B"
-PLOTLY_GRID = "#334155"
-PLOTLY_TEXT = "#F1F5F9"
-GOLD_ACCENT = "#FBBF24"
+PLOTLY_BG = "rgba(0,0,0,0)"
+PLOTLY_PANEL = "#0D1424"
+PLOTLY_GRID = "#1F2937"
+PLOTLY_TEXT = "#E5E7EB"
+GOLD_ACCENT = "#D4AF37"
 BLUE_ACCENT = "#60A5FA"
-GREEN_ACCENT = "#34D399"
-RED_ACCENT = "#F87171"
+GREEN_ACCENT = "#10B981"
+RED_ACCENT = "#E05252"
 
 
 @dataclass
@@ -530,15 +530,28 @@ def load_saved_model(
 
 def _apply_ml_layout(fig: go.Figure, title: str, yaxis_title: str) -> go.Figure:
     fig.update_layout(
-        title=dict(text=title, font=dict(color=PLOTLY_TEXT, size=15)),
+        title=dict(text=title, font=dict(color=PLOTLY_TEXT, size=14), x=0.0, xanchor="left"),
         paper_bgcolor=PLOTLY_BG,
         plot_bgcolor=PLOTLY_PANEL,
-        font=dict(color=PLOTLY_TEXT, size=12),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
-        margin=dict(l=64, r=24, t=58, b=48),
+        font=dict(color=PLOTLY_TEXT, size=12, family="Inter, sans-serif"),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1.0,
+            font=dict(size=11, color="#CBD5E1"),
+        ),
+        margin=dict(l=64, r=20, t=54, b=42),
         hovermode="x unified",
-        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor=PLOTLY_GRID, zeroline=False),
-        yaxis=dict(title=yaxis_title, gridcolor=PLOTLY_GRID, linecolor=PLOTLY_GRID, zeroline=False),
+        hoverlabel=dict(bgcolor="#111827", bordercolor="#2A3649", font=dict(color="#F1F5F9", size=12)),
+        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#243044", zeroline=False),
+        yaxis=dict(
+            title=dict(text=yaxis_title, font=dict(size=11, color="#94A3B8")),
+            gridcolor=PLOTLY_GRID,
+            linecolor="#243044",
+            zeroline=False,
+        ),
     )
     return fig
 

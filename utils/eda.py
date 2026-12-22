@@ -12,17 +12,17 @@ import plotly.graph_objects as go
 
 from utils.data import DATA_DIR
 
-PLOTLY_BG = "#0F172A"
-PLOTLY_PANEL = "#1E293B"
-PLOTLY_GRID = "#334155"
-PLOTLY_TEXT = "#F1F5F9"
-GOLD_24K = "#FBBF24"
-GOLD_22K = "#F59E0B"
-GOLD_18K = "#D97706"
+PLOTLY_BG = "rgba(0,0,0,0)"
+PLOTLY_PANEL = "#0D1424"
+PLOTLY_GRID = "#1F2937"
+PLOTLY_TEXT = "#E5E7EB"
+GOLD_24K = "#D4AF37"
+GOLD_22K = "#C8962E"
+GOLD_18K = "#946B1E"
 ACCENT_BLUE = "#60A5FA"
-ACCENT_GREEN = "#34D399"
-ACCENT_RED = "#F87171"
-ACCENT_VIOLET = "#A78BFA"
+ACCENT_GREEN = "#10B981"
+ACCENT_RED = "#E05252"
+ACCENT_VIOLET = "#818CF8"
 MUTED_GRAY = "#94A3B8"
 
 MA_WINDOWS: tuple[int, ...] = (7, 20, 50, 200)
@@ -339,15 +339,28 @@ def analyze_purity_relationships(purity_dfs: dict[str, pd.DataFrame]) -> dict[st
 
 def _apply_dark_gold_layout(fig: go.Figure, title: str, yaxis_title: str) -> go.Figure:
     fig.update_layout(
-        title=dict(text=title, font=dict(color=PLOTLY_TEXT, size=15)),
+        title=dict(text=title, font=dict(color=PLOTLY_TEXT, size=14), x=0.0, xanchor="left"),
         paper_bgcolor=PLOTLY_BG,
         plot_bgcolor=PLOTLY_PANEL,
-        font=dict(color=PLOTLY_TEXT, size=12),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
-        margin=dict(l=64, r=24, t=58, b=48),
+        font=dict(color=PLOTLY_TEXT, size=12, family="Inter, sans-serif"),
+        legend=dict(
+            orientation="h",
+            yanchor="bottom",
+            y=1.02,
+            xanchor="right",
+            x=1.0,
+            font=dict(size=11, color="#CBD5E1"),
+        ),
+        margin=dict(l=64, r=20, t=54, b=42),
         hovermode="x unified",
-        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor=PLOTLY_GRID, zeroline=False),
-        yaxis=dict(title=yaxis_title, gridcolor=PLOTLY_GRID, linecolor=PLOTLY_GRID, zeroline=False),
+        hoverlabel=dict(bgcolor="#111827", bordercolor="#2A3649", font=dict(color="#F1F5F9", size=12)),
+        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#243044", zeroline=False, showgrid=True),
+        yaxis=dict(
+            title=dict(text=yaxis_title, font=dict(size=11, color="#94A3B8")),
+            gridcolor=PLOTLY_GRID,
+            linecolor="#243044",
+            zeroline=False,
+        ),
     )
     return fig
 
@@ -365,12 +378,12 @@ def build_price_ma_plotly_figure(
         fig.add_vrect(
             x0=rec_start,
             x1=eda_df["date"].max(),
-            fillcolor="rgba(52, 211, 153, 0.07)",
+            fillcolor="rgba(16, 185, 129, 0.08)",
             layer="below",
-            line_width=0,
-            annotation_text="Recorded period starts",
+            line=dict(color="rgba(16, 185, 129, 0.35)", width=1, dash="dot"),
+            annotation_text="Live recorded",
             annotation_position="top left",
-            annotation_font_color=ACCENT_GREEN,
+            annotation_font=dict(color="#6EE7B7", size=11),
         )
 
     fig.add_trace(
@@ -379,17 +392,17 @@ def build_price_ma_plotly_figure(
             y=eda_df["close"],
             name=f"{purity_label} close",
             mode="lines",
-            line=dict(color=GOLD_24K, width=2.2),
-            hovertemplate=f"%{{x|%Y-%m-%d}}<br>Close: {currency_symbol}%{{y:,.0f}}<extra></extra>",
+            line=dict(color=GOLD_24K, width=2.4),
+            hovertemplate=f"%{{x|%Y-%m-%d}}<br>{purity_label} close: {currency_symbol}%{{y:,.0f}}<extra></extra>",
         )
     )
     ma_styles = [
-        ("ma_7", "7-day SMA", "#38BDF8"),
-        ("ma_20", "20-day SMA", ACCENT_BLUE),
-        ("ma_50", "50-day SMA", ACCENT_VIOLET),
-        ("ma_200", "200-day SMA", ACCENT_RED),
+        ("ma_7", "7d SMA", "#94A3B8", 1.2, "dot"),
+        ("ma_20", "20d SMA", ACCENT_BLUE, 1.4, "dash"),
+        ("ma_50", "50d SMA", ACCENT_VIOLET, 1.4, "dashdot"),
+        ("ma_200", "200d SMA", ACCENT_RED, 1.6, "solid"),
     ]
-    for col, label, color in ma_styles:
+    for col, label, color, width, dash in ma_styles:
         if col in eda_df.columns and eda_df[col].notna().any():
             fig.add_trace(
                 go.Scatter(
@@ -397,7 +410,8 @@ def build_price_ma_plotly_figure(
                     y=eda_df[col],
                     name=label,
                     mode="lines",
-                    line=dict(color=color, width=1.4, dash="dash"),
+                    line=dict(color=color, width=width, dash=dash),
+                    hovertemplate=f"{label}: {currency_symbol}%{{y:,.0f}}<extra></extra>",
                 )
             )
 

@@ -1,19 +1,21 @@
-# Financial Dashboard Theme (Dark) with accessible gold accents
+# Gold AI Market Intelligence — Institutional Dark Navy & Metallic Gold Theme
 
 [theme]
 base = "dark"
 primaryColor = "#B45309"             # Rich amber-gold with strong contrast for white button labels
-backgroundColor = "#0F172A"          # Deep slate
-secondaryBackgroundColor = "#1E293B" # Slightly lighter slate
-codeBackgroundColor = "#1E293B"
-textColor = "#F1F5F9"                # Light text
-linkColor = "#FBBF24"                # Warm gold links on dark background
-borderColor = "#334155"
+backgroundColor = "#0B1120"          # Deep obsidian navy
+secondaryBackgroundColor = "#111827" # Elevated charcoal slate surface
+codeBackgroundColor = "#111827"
+textColor = "#E5E7EB"                # Crisp light grey-white text
+linkColor = "#D4AF37"                # Warm metallic gold links
+borderColor = "#243044"              # Hairline slate border
 codeTextColor = "#CBD5E1"
 showWidgetBorder = true
 showSidebarBorder = true
-baseRadius = "6px"
-buttonRadius = "6px"
+baseRadius = "4px"                   # Sharp institutional corners
+buttonRadius = "4px"
+paddingTop = "1.25rem"
+paddingBottom = "2rem"
 
 font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 headingFont = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
@@ -21,50 +23,54 @@ codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+
 baseFontSize = 14
 baseFontWeight = 400
 codeFontSize = "13px"
-headingFontSizes = ["28px", "22px", "18px", "16px", "14px", "12px"]
+headingFontSizes = ["26px", "20px", "16px", "15px", "13px", "12px"]
 headingFontWeights = [700, 600, 600, 600, 500, 500]
+metricValueFontSize = "26px"
+metricValueFontWeight = 700
 linkUnderline = false
 
-greenColor = "#34D399"
-redColor = "#F87171"
-yellowColor = "#FBBF24"
-orangeColor = "#FB923C"
+greenColor = "#10B981"               # Subtle emerald positive
+redColor = "#E05252"                 # Muted crimson negative
+yellowColor = "#D4AF37"              # Metallic gold
+orangeColor = "#D97706"
 blueColor = "#60A5FA"
-violetColor = "#A78BFA"
+violetColor = "#818CF8"
 grayColor = "#94A3B8"
 
 chartCategoricalColors = [
-    "#FBBF24",
+    "#D4AF37",
     "#60A5FA",
-    "#34D399",
-    "#A78BFA",
-    "#F87171",
-    "#38BDF8",
-    "#FB923C",
+    "#10B981",
     "#94A3B8",
+    "#E05252",
+    "#818CF8",
+    "#D97706",
+    "#64748B",
 ]
 
 chartSequentialColors = [
-    "#451A03",
-    "#78350F",
-    "#92400E",
-    "#B45309",
-    "#D97706",
-    "#F59E0B",
-    "#FBBF24",
-    "#FCD34D",
-    "#FDE68A",
-    "#FEF3C7",
+    "#2A1E08",
+    "#42300C",
+    "#5C4311",
+    "#785717",
+    "#946B1E",
+    "#B08025",
+    "#C8962E",
+    "#D4AF37",
+    "#E2C562",
+    "#F0DC96",
 ]
 
-dataframeBorderColor = "#334155"
-dataframeHeaderBackgroundColor = "#1E293B"
-dataframeHeaderTextColor = "#F8FAFC"
+dataframeBorderColor = "#243044"
+dataframeHeaderBackgroundColor = "#162032"
+dataframeHeaderTextColor = "#E5E7EB"
 
 [theme.sidebar]
-backgroundColor = "#0F172A"
-secondaryBackgroundColor = "#1E293B"
-codeBackgroundColor = "#1E293B"
-textColor = "#F1F5F9"
-borderColor = "#334155"
+backgroundColor = "#090E1A"          # Darker navy framing rail
+secondaryBackgroundColor = "#111827"
+codeBackgroundColor = "#111827"
+textColor = "#E5E7EB"
+borderColor = "#1E293B"
 primaryColor = "#B45309"
+paddingTop = "1.25rem"
+paddingBottom = "1.5rem"
