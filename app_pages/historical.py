@@ -11,13 +11,25 @@ from utils.state import (
     get_active_dataset,
     get_cached_processed_purities,
 )
+from utils.theme import render_compact_notice, render_page_header
 
 df, source_label, warnings, meta = get_active_dataset()
 is_uploaded = bool(st.session_state.get("data_is_uploaded", False))
 
-st.caption(
-    f"Historical actual / reference prices from **{source_label}**. "
-    "No predicted values appear on this page."
+badges: list[tuple[str, str]] = [
+    (meta.purity_label, "accent"),
+    (f"{len(df):,} rows", "default"),
+]
+if is_uploaded:
+    badges.append(("Upload Session (Isolated)", "warn"))
+else:
+    badges.append(("Actual / Reference Only", "live"))
+
+render_page_header(
+    title="Historical Prices",
+    subtitle=f"Verified historical actual and reference series from {source_label} — zero predicted values on this page.",
+    kicker="Market Data",
+    badges=badges,
 )
 
 if is_uploaded:
@@ -30,6 +42,12 @@ if is_uploaded:
 for msg in warnings:
     st.warning(msg, icon=":material/warning:")
 
+if meta.missing_dates:
+    render_compact_notice(
+        "Upstream calendar gap",
+        f"Missing date(s) preserved unpopulated (zero fabrication): {', '.join(meta.missing_dates)}.",
+    )
+
 # Multi-purity comparison uses standardized Phase 1 Bhavflow CSVs when not viewing an uploaded CSV
 if not is_uploaded and "bhavflow" in meta.filename.lower():
     purities = get_cached_processed_purities()
@@ -39,7 +57,7 @@ if not is_uploaded and "bhavflow" in meta.filename.lower():
         caption="24K is the primary reference series; 22K (22/24) and 18K (18/24) are purity-scaled views (not independent retail quotes)",
     ):
         fig_pur = build_purity_comparison_plotly_figure(purities, currency_symbol="₹")
-        fig_pur.update_layout(height=380)
+        fig_pur.update_layout(height=420)
         st.plotly_chart(
             fig_pur,
             alt="Historical INR per 10g overlay comparing 24K primary gold with 22K and 18K scaled views",
@@ -95,14 +113,6 @@ with st.container(horizontal=True):
     st.metric("Median price", format_price(float(filtered["close"].median()), meta), border=True)
     st.metric("Maximum price", format_price(float(filtered["close"].max()), meta), border=True)
 
-if meta.missing_dates:
-    st.info(
-        f"Missing calendar date(s) preserved unpopulated (zero fabrication): "
-        f"**{', '.join(meta.missing_dates)}**.",
-        icon=":material/event_busy:",
-        title="Upstream calendar gap",
-    )
-
 display_df = filtered.sort_values("date", ascending=(sort_order == "Oldest")).copy()
 if "purity" not in display_df.columns:
     display_df["purity"] = meta.purity_label
@@ -144,7 +154,7 @@ with st.card(
     st.dataframe(
         display_df,
         hide_index=True,
-        height=400,
+        height=440,
         column_config=column_config,
         alt=f"Filtered historical gold prices for {meta.purity_label}",
     )

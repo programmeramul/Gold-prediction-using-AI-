@@ -49,14 +49,14 @@ MODEL_OPTIONS: list[str] = [
     "Extra trees",
 ]
 
-PLOTLY_BG = "rgba(0,0,0,0)"
-PLOTLY_PANEL = "#0D1424"
-PLOTLY_GRID = "#1F2937"
-PLOTLY_TEXT = "#E5E7EB"
-GOLD_ACCENT = "#D4AF37"
-BLUE_ACCENT = "#60A5FA"
-GREEN_ACCENT = "#10B981"
-RED_ACCENT = "#E05252"
+PLOTLY_BG = "#0C1117"
+PLOTLY_PANEL = "#080B0F"
+PLOTLY_GRID = "#1A222D"
+PLOTLY_TEXT = "#E2E8F0"
+GOLD_ACCENT = "#FFD43B"
+BLUE_ACCENT = "#4DA6FF"
+GREEN_ACCENT = "#00C176"
+RED_ACCENT = "#FF4D5A"
 
 
 @dataclass
@@ -530,27 +530,29 @@ def load_saved_model(
 
 def _apply_ml_layout(fig: go.Figure, title: str, yaxis_title: str) -> go.Figure:
     fig.update_layout(
-        title=dict(text=title, font=dict(color=PLOTLY_TEXT, size=14), x=0.0, xanchor="left"),
+        title=dict(text=title, font=dict(color="#FF9F00", size=12, family="JetBrains Mono, monospace"), x=0.0, xanchor="left"),
         paper_bgcolor=PLOTLY_BG,
         plot_bgcolor=PLOTLY_PANEL,
-        font=dict(color=PLOTLY_TEXT, size=12, family="Inter, sans-serif"),
+        font=dict(color=PLOTLY_TEXT, size=10.5, family="JetBrains Mono, monospace"),
         legend=dict(
             orientation="h",
             yanchor="bottom",
-            y=1.02,
+            y=1.01,
             xanchor="right",
             x=1.0,
-            font=dict(size=11, color="#CBD5E1"),
+            font=dict(size=10, color="#CBD5E1"),
+            bgcolor="rgba(0,0,0,0)",
         ),
-        margin=dict(l=64, r=20, t=54, b=42),
+        margin=dict(l=58, r=14, t=42, b=30),
         hovermode="x unified",
-        hoverlabel=dict(bgcolor="#111827", bordercolor="#2A3649", font=dict(color="#F1F5F9", size=12)),
-        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#243044", zeroline=False),
+        hoverlabel=dict(bgcolor="#111820", bordercolor="#FF9F00", font=dict(color="#F1F5F9", size=11, family="JetBrains Mono, monospace")),
+        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", zeroline=False, tickfont=dict(size=10)),
         yaxis=dict(
-            title=dict(text=yaxis_title, font=dict(size=11, color="#94A3B8")),
+            title=dict(text=yaxis_title, font=dict(size=10, color="#8B98A5")),
             gridcolor=PLOTLY_GRID,
-            linecolor="#243044",
+            linecolor="#2D3A48",
             zeroline=False,
+            tickfont=dict(size=10),
         ),
     )
     return fig

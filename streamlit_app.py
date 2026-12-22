@@ -1,4 +1,4 @@
-"""Main entrypoint for the 7-page Indian Gold Price Forecasting AI dashboard."""
+"""Main entrypoint for the Gold AI Market Intelligence & Forecasting platform."""
 
 import streamlit as st
 
@@ -11,27 +11,43 @@ from utils.state import (
     load_local_entry_bytes,
     parse_cached_dataset,
 )
+from utils.theme import (
+    apply_platform_css,
+    render_sidebar_brand,
+    render_sidebar_section_label,
+)
 
+# Unlock full screen width and consistent expanded sidebar across all 7 pages
+st.set_page_config(
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+apply_platform_css()
 init_default_state()
 
-# Define 7-page sidebar navigation (reuses Phase 1-5 modules without modifying originals)
+# Brand header at the top of the sidebar rail
+with st.sidebar:
+    render_sidebar_brand()
+
+# Define 7-page sidebar navigation (reuses Phase 1-5 modules untouched)
 page = st.navigation(
     {
-        "Market & analysis": [
+        "Market & Analysis": [
             st.Page(
                 "app_pages/overview.py",
-                title="Market overview",
+                title="Market Overview",
                 url_path="overview",
                 icon=":material/monitoring:",
                 default=True,
                 help=(
-                    "Headline KPIs for 24K/22K/18K gold in INR per 10 g, price trend, "
-                    "provenance breakdown, and latest saved next-day ML vs baseline preview."
+                    "Gold Market Intelligence: headline KPIs, centerpiece price & SMA chart, "
+                    "provenance breakdown, and experimental next-day AI forecast."
                 ),
             ),
             st.Page(
                 "app_pages/historical.py",
-                title="Historical prices",
+                title="Historical Prices",
                 url_path="historical",
                 icon=":material/history:",
                 help=(
@@ -41,39 +57,39 @@ page = st.navigation(
             ),
             st.Page(
                 "app_pages/eda.py",
-                title="Exploratory analysis",
+                title="Exploratory Analysis",
                 url_path="eda",
                 icon=":material/analytics:",
                 help=(
-                    "Interactive Plotly EDA: SMAs, monthly/yearly trends with partial flags, "
-                    "return distribution, flagged outliers, volatility, and basis comparison."
+                    "Interactive Plotly EDA: SMAs, monthly/yearly trends, return distribution, "
+                    "flagged outliers, rolling volatility, and basis comparison."
                 ),
             ),
         ],
-        "AI forecasting & data": [
+        "AI Forecasting": [
             st.Page(
                 "app_pages/models.py",
-                title="Model comparison",
+                title="Model Comparison",
                 url_path="models",
                 icon=":material/model_training:",
                 help=(
-                    "Evaluate the persisted 24K Ridge model against the naive last-price "
-                    "baseline and run optional read-only comparison of all 4 Phase 3 models."
+                    "Saved 24K Ridge evaluation vs naive last-price baseline and optional "
+                    "read-only comparison of all 4 Phase 3 models."
                 ),
             ),
             st.Page(
                 "app_pages/forecast.py",
-                title="Price prediction",
+                title="Price Prediction",
                 url_path="forecast",
                 icon=":material/trending_up:",
                 help=(
                     "Next-day and exploratory 7/30/90-day forecasts using the saved 24K Ridge "
-                    "model with Gaussian-approximated residual bands and optional SQLite save."
+                    "model with Gaussian-approximated residual bands and idempotent SQLite save."
                 ),
             ),
             st.Page(
                 "app_pages/history.py",
-                title="Prediction history",
+                title="Prediction History",
                 url_path="history",
                 icon=":material/database:",
                 help=(
@@ -82,10 +98,10 @@ page = st.navigation(
                 ),
             ),
         ],
-        "Documentation": [
+        "Reference": [
             st.Page(
                 "app_pages/about.py",
-                title="About project",
+                title="About Project",
                 url_path="about",
                 icon=":material/info:",
                 help=(
@@ -98,10 +114,9 @@ page = st.navigation(
     position="sidebar",
 )
 
-# Shared sidebar data controls (kept strictly isolated from SQLite and original files)
+# Shared sidebar data controls with subtle label spacing (no excessive divider clutter)
 with st.sidebar:
-    st.divider()
-    st.markdown("#### :material/dataset: Data source")
+    render_sidebar_section_label("Data Controls")
 
     source_mode = st.segmented_control(
         "Data source",
@@ -119,7 +134,7 @@ with st.sidebar:
             if st.session_state.get("selected_local_id") not in entry_map:
                 st.session_state["selected_local_id"] = entries[0].dataset_id
             chosen_id = st.selectbox(
-                "Dataset file",
+                "Dataset",
                 list(entry_map.keys()),
                 format_func=lambda key: entry_map[key].label,
                 key="selected_local_id",
@@ -137,7 +152,7 @@ with st.sidebar:
                 if st.session_state.get("selected_purity") not in probe_meta.available_purities:
                     st.session_state["selected_purity"] = probe_meta.available_purities[0]
                 chosen_purity = st.segmented_control(
-                    "Gold purity",
+                    "Purity",
                     list(probe_meta.available_purities),
                     required=True,
                     key="selected_purity",
@@ -196,7 +211,7 @@ with st.sidebar:
                     if st.session_state.get("upload_purity") not in parsed_meta.available_purities:
                         st.session_state["upload_purity"] = parsed_meta.available_purities[0]
                     chosen_up = st.segmented_control(
-                        "Gold purity (uploaded)",
+                        "Purity (uploaded)",
                         list(parsed_meta.available_purities),
                         required=True,
                         key="upload_purity",
@@ -209,17 +224,17 @@ with st.sidebar:
                 st.session_state["active_df"] = parsed_df
                 st.session_state["data_meta"] = parsed_meta
                 st.session_state["data_source_label"] = (
-                    f"Uploaded (isolated): {uploaded.name} ({parsed_meta.purity_label})"
+                    f"Uploaded: {uploaded.name} ({parsed_meta.purity_label})"
                     if parsed_meta.available_purities
-                    else f"Uploaded (isolated): {uploaded.name}"
+                    else f"Uploaded: {uploaded.name}"
                 )
                 st.session_state["data_warnings"] = warnings
                 st.session_state["data_is_synthetic"] = False
                 st.session_state["data_is_uploaded"] = True
                 st.success(
-                    f"Loaded {len(parsed_df):,} rows in memory only (isolated from SQLite).",
+                    f"Loaded {len(parsed_df):,} rows in memory only.",
                     icon=":material/check_circle:",
-                    title="CSV validated",
+                    title="Isolated upload",
                 )
             except ValueError as err:
                 st.error(
@@ -228,30 +243,31 @@ with st.sidebar:
                     title="Could not load CSV",
                 )
         else:
-            st.caption(
-                "Upload a CSV with `date` and price columns (min 120 rows). "
-                "Uploads stay isolated in memory and never alter SQLite or original files."
-            )
+            st.caption("Upload a CSV with `date` and price columns (min 120 rows). Session-only.")
 
     active_df = st.session_state["active_df"]
     active_meta = st.session_state["data_meta"]
     db_counts = get_db_table_counts()
-    st.divider()
-    st.caption(
-        f"**Active:** {active_meta.currency_code} {active_meta.unit_label} · "
-        f"{active_meta.purity_label} · {len(active_df):,} rows"
-    )
+    basis_line = ""
     if active_meta.basis_counts:
         bf = active_meta.basis_counts.get("backfilled", 0)
         rec = active_meta.basis_counts.get("recorded", 0)
-        st.caption(f"**Provenance:** {bf:,} backfilled · {rec:,} recorded")
-    if db_counts is not None:
-        st.caption(
-            f"**SQLite DB:** {db_counts['historical_gold_prices']:,} hist · "
-            f"{db_counts['model_runs']} run · {db_counts['predictions']} pred"
-        )
-    else:
-        st.caption("**SQLite DB:** Not initialized yet")
+        basis_line = f"<br><strong>Basis:</strong> {bf:,} backfilled · {rec:,} recorded"
+    db_line = (
+        f"{db_counts['historical_gold_prices']:,} hist · "
+        f"{db_counts['model_runs']} run · {db_counts['predictions']} pred"
+        if db_counts is not None
+        else "Not initialized"
+    )
+    st.html(
+        f"""
+        <div class="gold-sidebar-meta">
+          <strong>Unit:</strong> {active_meta.currency_code} {active_meta.unit_label}<br>
+          <strong>Purity:</strong> {active_meta.purity_label} · {len(active_df):,} rows
+          {basis_line}<br>
+          <strong>SQLite:</strong> {db_line}
+        </div>
+        """
+    )
 
-st.title(page.title, icon=page.icon, anchor=False)
 page.run()

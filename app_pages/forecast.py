@@ -5,7 +5,17 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from utils.db import save_forecast_batch, save_next_day_prediction
-from utils.eda import ACCENT_BLUE, GOLD_24K, MUTED_GRAY, PLOTLY_BG, PLOTLY_GRID, PLOTLY_PANEL, PLOTLY_TEXT
+from utils.eda import (
+    ACCENT_BLUE,
+    ACCENT_GREEN,
+    ACCENT_RED,
+    GOLD_24K,
+    MUTED_GRAY,
+    PLOTLY_BG,
+    PLOTLY_GRID,
+    PLOTLY_PANEL,
+    PLOTLY_TEXT,
+)
 from utils.predictor import (
     SUPPORTED_HORIZONS,
     UNCERTAINTY_CAVEAT,
@@ -20,23 +30,25 @@ from utils.state import (
     get_cached_processed_purities,
     get_latest_registered_model_run_id,
 )
+from utils.theme import render_compact_notice, render_page_header
 
 active_df, source_label, _, active_meta = get_active_dataset()
 is_uploaded = bool(st.session_state.get("data_is_uploaded", False))
 
-st.caption(
-    "Generates experimental forecasts using the **persisted 24K Ridge model** "
-    "(`models/gold_24k_best_model.joblib`, zero retraining). "
-    "Predicted values are strictly distinguished from actual market observations."
+render_page_header(
+    title="Price Prediction",
+    subtitle="Next-day and exploratory multi-day projections from the persisted 24K Ridge model (zero retraining). Predicted values remain strictly separate from actual market prices.",
+    kicker="AI Forecasting Engine",
+    badges=[
+        ("24K Ridge · alpha=50", "accent"),
+        ("Experimental · is_actual=0", "warn"),
+    ],
 )
 
 if active_meta.currency_code != "INR" and not is_uploaded:
-    st.warning(
-        f"Active sidebar dataset is **{active_meta.currency_code} {active_meta.unit_label}** "
-        "(demo). The saved Ridge model was trained on **Indian 24K INR/10g** data — switch "
-        "the sidebar to `bhavflow-daily-rates.csv` for meaningful INR forecasts.",
-        icon=":material/warning:",
-        title="Currency mismatch notice",
+    render_compact_notice(
+        "Currency mismatch",
+        f"Active sidebar dataset is {active_meta.currency_code} {active_meta.unit_label} (demo). Switch sidebar to bhavflow-daily-rates.csv for meaningful INR/10g forecasts.",
     )
 
 try:
@@ -91,17 +103,52 @@ except ValueError as err:
     st.error(str(err), icon=":material/error:", title="Prediction validation failed")
     st.stop()
 
-st.warning(
-    "Ridge is the **best ML candidate by CV RMSE** but did **not** beat the naive last-price "
-    "baseline (`CV RMSE ₹2,553` vs `₹2,488`; `test RMSE ₹2,020` vs `₹1,900`). "
-    + (
-        f"A **{horizon_days}-day** horizon applies the 1-day model recursively — **errors compound "
-        "and results are exploratory only, NOT reliable forecasts.**"
-        if horizon_days > 1
-        else "Single-step output is experimental and not financial advice."
+move_color = ACCENT_GREEN if next_day.ml_predicted_pct_change >= 0 else ACCENT_RED
+horizon_label = "Next calendar day (1 step)" if horizon_days == 1 else f"{horizon_days} calendar days (recursive)"
+
+# Analytical AI Forecasting Identity strip
+st.html(
+    f"""
+    <div class="gold-forecast-strip">
+      <div>
+        <div class="gold-fs-label">Selected Model</div>
+        <div class="gold-fs-value gold-fs-gold">{artifact.metadata.get('model_name', 'Ridge Regression')}</div>
+      </div>
+      <div>
+        <div class="gold-fs-label">Forecast Horizon</div>
+        <div class="gold-fs-value">{horizon_label}</div>
+      </div>
+      <div>
+        <div class="gold-fs-label">Next-Day Predicted ({purity})</div>
+        <div class="gold-fs-value">{format_inr(next_day.ml_predicted_inr_per_10g)}</div>
+      </div>
+      <div>
+        <div class="gold-fs-label">Expected Move vs. Last</div>
+        <div class="gold-fs-value" style="color: {move_color};">{next_day.ml_predicted_pct_change:+.2f}%</div>
+      </div>
+      <div>
+        <div class="gold-fs-label">Naive Baseline</div>
+        <div class="gold-fs-value">{format_inr(next_day.naive_baseline_inr_per_10g)}</div>
+      </div>
+      <div>
+        <div class="gold-fs-label">Approx. 80% Interval*</div>
+        <div class="gold-fs-value">{format_inr(next_day.band_80_low_inr_per_10g, decimals=0)} – {format_inr(next_day.band_80_high_inr_per_10g, decimals=0)}</div>
+      </div>
+    </div>
+    """
+)
+
+render_compact_notice(
+    "Experimental forecast — not guaranteed accuracy",
+    (
+        "Ridge is the best ML candidate by CV RMSE but did NOT beat the naive last-price baseline "
+        "(CV RMSE ₹2,553 vs ₹2,488; test RMSE ₹2,020 vs ₹1,900). "
+        + (
+            f"The {horizon_days}-day horizon applies the 1-day model recursively — errors compound and Indian holidays are not modeled."
+            if horizon_days > 1
+            else "Single-step output uses Gaussian-approximated residual bands (*), not guaranteed confidence intervals."
+        )
     ),
-    icon=":material/warning:",
-    title="Experimental forecast — not actual market prices",
 )
 
 # Next-day headline KPI row
@@ -151,7 +198,7 @@ fig.add_trace(
         x=pd.concat([fc_dates, fc_dates[::-1]], ignore_index=True),
         y=pd.concat([fc_df["band_95_high"], fc_df["band_95_low"][::-1]], ignore_index=True),
         fill="toself",
-        fillcolor="rgba(96, 165, 250, 0.12)",
+        fillcolor="rgba(96, 165, 250, 0.10)",
         line=dict(color="rgba(0,0,0,0)"),
         hoverinfo="skip",
         name="95% Gaussian-approx. band",
@@ -163,7 +210,7 @@ fig.add_trace(
         x=pd.concat([fc_dates, fc_dates[::-1]], ignore_index=True),
         y=pd.concat([fc_df["band_80_high"], fc_df["band_80_low"][::-1]], ignore_index=True),
         fill="toself",
-        fillcolor="rgba(251, 191, 36, 0.20)",
+        fillcolor="rgba(212, 175, 55, 0.18)",
         line=dict(color="rgba(0,0,0,0)"),
         hoverinfo="skip",
         name="80% Gaussian-approx. band",
@@ -215,20 +262,29 @@ fig.add_trace(
 fig.update_layout(
     title=dict(
         text=f"{purity} gold: historical vs. {horizon_days}-step experimental forecast (₹/10g)",
-        font=dict(color=PLOTLY_TEXT, size=15),
+        font=dict(color=PLOTLY_TEXT, size=14),
+        x=0.0,
     ),
     paper_bgcolor=PLOTLY_BG,
     plot_bgcolor=PLOTLY_PANEL,
     font=dict(color=PLOTLY_TEXT, size=12),
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
-    margin=dict(l=68, r=24, t=64, b=48),
-    height=420,
+    legend=dict(
+        orientation="h",
+        yanchor="bottom",
+        y=1.02,
+        xanchor="right",
+        x=1.0,
+        bgcolor="rgba(0,0,0,0)",
+    ),
+    margin=dict(l=68, r=20, t=60, b=46),
+    height=460,
     hovermode="x unified",
-    xaxis=dict(gridcolor=PLOTLY_GRID, linecolor=PLOTLY_GRID, zeroline=False),
+    hoverlabel=dict(bgcolor="#0F172A", bordercolor="#334155", font=dict(color="#F8FAFC", size=12)),
+    xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#243044", zeroline=False, showgrid=False),
     yaxis=dict(
         title="Price (₹/10g)",
         gridcolor=PLOTLY_GRID,
-        linecolor=PLOTLY_GRID,
+        linecolor="#243044",
         zeroline=False,
         tickprefix="₹",
         tickformat=",.0f",

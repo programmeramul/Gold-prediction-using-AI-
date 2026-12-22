@@ -1,76 +1,76 @@
-# Gold AI Market Intelligence — Institutional Dark Navy & Metallic Gold Theme
+# GOLD AI Commodity Terminal — Dense Bloomberg-Inspired Institutional Theme
 
 [theme]
 base = "dark"
-primaryColor = "#B45309"             # Rich amber-gold with strong contrast for white button labels
-backgroundColor = "#0B1120"          # Deep obsidian navy
-secondaryBackgroundColor = "#111827" # Elevated charcoal slate surface
-codeBackgroundColor = "#111827"
-textColor = "#E5E7EB"                # Crisp light grey-white text
-linkColor = "#D4AF37"                # Warm metallic gold links
-borderColor = "#243044"              # Hairline slate border
-codeTextColor = "#CBD5E1"
+primaryColor = "#FF9F00"             # Terminal amber-orange primary action accent
+backgroundColor = "#080B0F"          # Almost-black trading workstation canvas
+secondaryBackgroundColor = "#111820" # Dark charcoal panel surface
+codeBackgroundColor = "#0C1117"
+textColor = "#F1F5F9"                # Crisp white primary data text
+linkColor = "#FFD43B"                # Yellow highlight links
+borderColor = "#1F2933"              # Thin terminal gridline border
+codeTextColor = "#FFD43B"
 showWidgetBorder = true
 showSidebarBorder = true
-baseRadius = "4px"                   # Sharp institutional corners
-buttonRadius = "4px"
-paddingTop = "1.25rem"
-paddingBottom = "2rem"
+baseRadius = "2px"                   # Sharp workstation corners (no SaaS pills)
+buttonRadius = "2px"
+paddingTop = "0.65rem"
+paddingBottom = "1.0rem"
 
 font = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
 headingFont = "'Inter':https://fonts.googleapis.com/css2?family=Inter:wght@600;700&display=swap"
-codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
-baseFontSize = 14
+codeFont = "'JetBrains Mono':https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+baseFontSize = 13
 baseFontWeight = 400
-codeFontSize = "13px"
-headingFontSizes = ["26px", "20px", "16px", "15px", "13px", "12px"]
-headingFontWeights = [700, 600, 600, 600, 500, 500]
-metricValueFontSize = "26px"
+codeFontSize = "12px"
+headingFontSizes = ["20px", "16px", "14px", "13px", "12px", "11px"]
+headingFontWeights = [700, 700, 600, 600, 600, 600]
+metricValueFontSize = "20px"
 metricValueFontWeight = 700
 linkUnderline = false
 
-greenColor = "#10B981"               # Subtle emerald positive
-redColor = "#E05252"                 # Muted crimson negative
-yellowColor = "#D4AF37"              # Metallic gold
-orangeColor = "#D97706"
-blueColor = "#60A5FA"
-violetColor = "#818CF8"
-grayColor = "#94A3B8"
+greenColor = "#00C176"               # Terminal positive green
+redColor = "#FF4D5A"                 # Terminal negative red
+yellowColor = "#FFD43B"              # Terminal yellow highlight
+orangeColor = "#FF9F00"              # Terminal section orange
+blueColor = "#4DA6FF"
+violetColor = "#A78BFA"
+grayColor = "#8B98A5"
 
 chartCategoricalColors = [
-    "#D4AF37",
-    "#60A5FA",
-    "#10B981",
-    "#94A3B8",
-    "#E05252",
-    "#818CF8",
-    "#D97706",
-    "#64748B",
+    "#FFD43B",
+    "#FF9F00",
+    "#00C176",
+    "#4DA6FF",
+    "#FF4D5A",
+    "#8B98A5",
+    "#A78BFA",
+    "#52606D",
 ]
 
 chartSequentialColors = [
-    "#2A1E08",
-    "#42300C",
-    "#5C4311",
-    "#785717",
-    "#946B1E",
-    "#B08025",
-    "#C8962E",
-    "#D4AF37",
-    "#E2C562",
-    "#F0DC96",
+    "#1C1304",
+    "#332206",
+    "#4D3208",
+    "#6B450A",
+    "#8C590C",
+    "#B3700C",
+    "#D98805",
+    "#FF9F00",
+    "#FFBC33",
+    "#FFD43B",
 ]
 
-dataframeBorderColor = "#243044"
-dataframeHeaderBackgroundColor = "#162032"
-dataframeHeaderTextColor = "#E5E7EB"
+dataframeBorderColor = "#1F2933"
+dataframeHeaderBackgroundColor = "#161F2A"
+dataframeHeaderTextColor = "#FF9F00"
 
 [theme.sidebar]
-backgroundColor = "#090E1A"          # Darker navy framing rail
-secondaryBackgroundColor = "#111827"
-codeBackgroundColor = "#111827"
-textColor = "#E5E7EB"
-borderColor = "#1E293B"
-primaryColor = "#B45309"
-paddingTop = "1.25rem"
-paddingBottom = "1.5rem"
+backgroundColor = "#0A0E14"          # Tight dark command rail
+secondaryBackgroundColor = "#111820"
+codeBackgroundColor = "#0C1117"
+textColor = "#E2E8F0"
+borderColor = "#1F2933"
+primaryColor = "#FF9F00"
+paddingTop = "0.65rem"
+paddingBottom = "0.9rem"

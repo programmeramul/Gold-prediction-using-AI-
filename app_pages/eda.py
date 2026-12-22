@@ -16,21 +16,33 @@ from utils.eda import (
     detect_outliers,
 )
 from utils.state import format_inr, get_cached_processed_purities
-
-st.caption(
-    "Exploratory analysis of the standardized Phase 1 Bhavflow Indian datasets "
-    "(`423` daily observations, `2025-10-25` → `2026-12-22`, `2025-12-09` missing upstream). "
-    "All charts use real Phase 2 calculations — zero fabricated observations."
-)
+from utils.theme import render_compact_notice, render_page_header
 
 purities = get_cached_processed_purities()
-purity = st.segmented_control(
-    "Select purity to analyze",
-    ["24K", "22K", "18K"],
-    default="24K",
-    required=True,
-    key="eda_purity_select",
+render_page_header(
+    title="Exploratory Analysis",
+    subtitle="Trend structure, moving averages, return distribution, rolling volatility, and provenance diagnostics across the 423-row Bhavflow series.",
+    kicker="Statistical Diagnostics",
+    badges=[
+        ("2025-10-25 → 2026-12-22", "default"),
+        ("423 Daily Rows", "accent"),
+    ],
 )
+
+with st.container(border=True):
+    p_left, p_right = st.columns([1.4, 2.6], vertical_alignment="center")
+    purity = p_left.segmented_control(
+        "Select purity to analyze",
+        ["24K", "22K", "18K"],
+        default="24K",
+        required=True,
+        key="eda_purity_select",
+    )
+    p_right.caption(
+        "All charts execute real Phase 2 calculations on standardized Phase 1 INR/10g datasets "
+        "(missing upstream date `2025-12-09` preserved absent)."
+    )
+
 eda_df = purities[purity]
 stats = compute_descriptive_stats(eda_df)
 monthly_df = compute_monthly_summary(eda_df)
@@ -40,10 +52,9 @@ basis_df = compare_basis_regimes(eda_df)
 rel = analyze_purity_relationships(purities)
 
 if purity != "24K":
-    st.info(
-        f"**{purity}** is a purity-scaled view derived from 24K (`{purity}/24` rounded to whole INR). "
-        "Relative returns, volatility, and drawdowns match 24K up to rounding.",
-        icon=":material/info:",
+    render_compact_notice(
+        f"{purity} Scaled View",
+        f"Derived from 24K ({purity}/24 rounded to whole INR). Relative returns, volatility, and drawdowns match 24K up to rounding.",
     )
 
 with st.container(horizontal=True):
@@ -64,20 +75,20 @@ with st.card(
     ),
 ):
     fig_ma = build_price_ma_plotly_figure(eda_df, purity_label=purity, currency_symbol="₹")
-    fig_ma.update_layout(height=390)
+    fig_ma.update_layout(height=430)
     st.plotly_chart(
         fig_ma,
         alt=f"Gold {purity} price with 7, 20, 50, and 200-day moving averages",
     )
 
-col_l, col_r = st.columns(2)
+col_l, col_r = st.columns(2, gap="medium")
 with col_l.card(
     "Monthly average comparison",
     icon=":material/bar_chart:",
-    caption="Gray bars with * denote partial months (2025-10, 2025-12, 2026-12)",
+    caption="Muted bars with * denote partial months (2025-10, 2025-12, 2026-12)",
 ):
     fig_mo = build_monthly_comparison_plotly_figure(monthly_df, purity_label=purity, currency_symbol="₹")
-    fig_mo.update_layout(height=320)
+    fig_mo.update_layout(height=350)
     st.plotly_chart(
         fig_mo,
         alt=f"Monthly average gold {purity} price in INR per 10g highlighting partial months",
@@ -89,20 +100,20 @@ with col_r.card(
     caption=f"Daily mean {stats['return_mean_pct']:+.4f}%, std {stats['return_std_pct']:.3f}%, range {stats['return_min_pct']:+.2f}% to {stats['return_max_pct']:+.2f}%",
 ):
     fig_ret = build_return_distribution_plotly_figure(eda_df, outliers_df, purity_label=purity)
-    fig_ret.update_layout(height=320)
+    fig_ret.update_layout(height=350)
     st.plotly_chart(
         fig_ret,
         alt=f"Histogram of daily percentage returns for {purity} gold with flagged outliers",
     )
 
-col_v, col_p = st.columns(2)
+col_v, col_p = st.columns(2, gap="medium")
 with col_v.card(
     "Rolling volatility (14d & 30d)",
     icon=":material/waves:",
     caption=f"Annualized with √{stats['annualization_days']} (dataset includes weekends)",
 ):
     fig_vol = build_volatility_plotly_figure(eda_df, purity_label=purity)
-    fig_vol.update_layout(height=320)
+    fig_vol.update_layout(height=350)
     st.plotly_chart(
         fig_vol,
         alt=f"Rolling 14-day and 30-day annualized volatility for {purity} gold",
@@ -117,7 +128,7 @@ with col_p.card(
     ),
 ):
     fig_pur = build_purity_comparison_plotly_figure(purities, currency_symbol="₹")
-    fig_pur.update_layout(height=320)
+    fig_pur.update_layout(height=350)
     st.plotly_chart(
         fig_pur,
         alt="Overlay comparing 24K, 22K, and 18K Indian gold prices in INR per 10g",

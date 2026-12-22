@@ -3,11 +3,18 @@
 import streamlit as st
 
 from utils.state import get_cached_manifest
+from utils.theme import render_page_header
 
 manifest = get_cached_manifest()
 
-st.caption(
-    "Engineering mini-project built with Python, scikit-learn, Plotly, SQLite (`sqlite3`), and Streamlit 1.69."
+render_page_header(
+    title="About Project",
+    subtitle="System architecture, dataset provenance, honest ML evaluation summary, and key limitations for this academic engineering mini-project.",
+    kicker="Architecture & Methodology",
+    badges=[
+        ("Academic Mini-Project", "accent"),
+        ("Python · scikit-learn · Plotly · SQLite", "default"),
+    ],
 )
 
 with st.card("System architecture", icon=":material/account_tree:"):
@@ -29,7 +36,7 @@ with st.card("System architecture", icon=":material/account_tree:"):
         alt="End-to-end architecture flowchart from raw CSV datasets through EDA, ML, prediction engine, SQLite, and Streamlit dashboard",
     )
 
-col1, col2 = st.columns(2)
+col1, col2 = st.columns(2, gap="medium")
 with col1.card("Dataset provenance & quality", icon=":material/dataset:"):
     if manifest:
         st.markdown(

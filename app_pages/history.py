@@ -5,21 +5,33 @@ import streamlit as st
 from utils.data import dataframe_to_csv_bytes
 from utils.db import list_datasets, list_model_runs, query_predictions
 from utils.state import get_db_table_counts
-
-st.caption(
-    "Read-only view of local SQLite database (`data/gold_ai.db`). "
-    "Stored predictions carry `is_actual = 0` and are strictly separated from `historical_gold_prices`."
-)
+from utils.theme import render_page_header
 
 counts = get_db_table_counts()
 if counts is None:
+    render_page_header(
+        title="Prediction History",
+        subtitle="Audit log of stored forecasts, model runs, and dataset provenance in local SQLite (data/gold_ai.db).",
+        kicker="SQLite Audit Log",
+        badges=[("Not Initialized", "warn")],
+    )
     st.warning(
         "Local SQLite database `data/gold_ai.db` was not found. Run `seed_database_from_project()` "
-        "or save a forecast from **Price prediction** to initialize it.",
+        "or save a forecast from **Price Prediction** to initialize it.",
         icon=":material/database:",
         title="Database not initialized",
     )
     st.stop()
+
+render_page_header(
+    title="Prediction History",
+    subtitle="Read-only view of local SQLite (data/gold_ai.db). Stored predictions carry is_actual = 0 and are strictly isolated from historical_gold_prices.",
+    kicker="SQLite Audit Log",
+    badges=[
+        (f"{counts['predictions']:,} Predictions", "accent"),
+        ("CHECK (is_actual = 0)", "live"),
+    ],
+)
 
 with st.container(horizontal=True):
     st.metric("Registered datasets", f"{counts['datasets']:,}", border=True)
@@ -94,7 +106,7 @@ else:
         st.dataframe(
             filtered[present_cols],
             hide_index=True,
-            height=360,
+            height=390,
             column_config={
                 "ml_predicted_inr_per_10g": st.column_config.NumberColumn("ML predicted", format="₹%.2f"),
                 "naive_baseline_inr_per_10g": st.column_config.NumberColumn("Naive baseline", format="₹%.2f"),
