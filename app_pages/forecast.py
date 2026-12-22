@@ -37,11 +37,11 @@ is_uploaded = bool(st.session_state.get("data_is_uploaded", False))
 
 render_page_header(
     title="Price Prediction",
-    subtitle="Next-day and exploratory multi-day projections from the persisted 24K Ridge model (zero retraining). Predicted values remain strictly separate from actual market prices.",
-    kicker="AI Forecasting Engine",
+    subtitle="Next-day and exploratory multi-day projections from the persisted 24K Ridge model (zero retraining). Forecasts stay strictly separate from actual prices.",
+    kicker="GOLD AI TERMINAL · FORECASTING ENGINE",
     badges=[
-        ("24K Ridge · alpha=50", "accent"),
-        ("Experimental · is_actual=0", "warn"),
+        ("24K RIDGE · ALPHA=50", "accent"),
+        ("EXPERIMENTAL · IS_ACTUAL=0", "warn"),
     ],
 )
 
@@ -109,30 +109,30 @@ horizon_label = "Next calendar day (1 step)" if horizon_days == 1 else f"{horizo
 # Analytical AI Forecasting Identity strip
 st.html(
     f"""
-    <div class="gold-forecast-strip">
-      <div>
-        <div class="gold-fs-label">Selected Model</div>
-        <div class="gold-fs-value gold-fs-gold">{artifact.metadata.get('model_name', 'Ridge Regression')}</div>
+    <div class="term-forecast-strip">
+      <div class="term-fs-cell">
+        <div class="term-fs-lbl">SELECTED MODEL</div>
+        <div class="term-fs-val term-org">{artifact.metadata.get('model_name', 'Ridge regression')}</div>
       </div>
-      <div>
-        <div class="gold-fs-label">Forecast Horizon</div>
-        <div class="gold-fs-value">{horizon_label}</div>
+      <div class="term-fs-cell">
+        <div class="term-fs-lbl">FORECAST HORIZON</div>
+        <div class="term-fs-val">{horizon_label}</div>
       </div>
-      <div>
-        <div class="gold-fs-label">Next-Day Predicted ({purity})</div>
-        <div class="gold-fs-value">{format_inr(next_day.ml_predicted_inr_per_10g)}</div>
+      <div class="term-fs-cell">
+        <div class="term-fs-lbl">NEXT-DAY PREDICTED ({purity})</div>
+        <div class="term-fs-val term-ylw">{format_inr(next_day.ml_predicted_inr_per_10g)}</div>
       </div>
-      <div>
-        <div class="gold-fs-label">Expected Move vs. Last</div>
-        <div class="gold-fs-value" style="color: {move_color};">{next_day.ml_predicted_pct_change:+.2f}%</div>
+      <div class="term-fs-cell">
+        <div class="term-fs-lbl">EXPECTED MOVE VS LAST</div>
+        <div class="term-fs-val" style="color: {move_color};">{next_day.ml_predicted_pct_change:+.2f}%</div>
       </div>
-      <div>
-        <div class="gold-fs-label">Naive Baseline</div>
-        <div class="gold-fs-value">{format_inr(next_day.naive_baseline_inr_per_10g)}</div>
+      <div class="term-fs-cell">
+        <div class="term-fs-lbl">NAIVE BASELINE</div>
+        <div class="term-fs-val">{format_inr(next_day.naive_baseline_inr_per_10g)}</div>
       </div>
-      <div>
-        <div class="gold-fs-label">Approx. 80% Interval*</div>
-        <div class="gold-fs-value">{format_inr(next_day.band_80_low_inr_per_10g, decimals=0)} – {format_inr(next_day.band_80_high_inr_per_10g, decimals=0)}</div>
+      <div class="term-fs-cell">
+        <div class="term-fs-lbl">APPROX. 80% INTERVAL*</div>
+        <div class="term-fs-val">{format_inr(next_day.band_80_low_inr_per_10g, decimals=0)} – {format_inr(next_day.band_80_high_inr_per_10g, decimals=0)}</div>
       </div>
     </div>
     """
@@ -198,7 +198,7 @@ fig.add_trace(
         x=pd.concat([fc_dates, fc_dates[::-1]], ignore_index=True),
         y=pd.concat([fc_df["band_95_high"], fc_df["band_95_low"][::-1]], ignore_index=True),
         fill="toself",
-        fillcolor="rgba(96, 165, 250, 0.10)",
+        fillcolor="rgba(77, 166, 255, 0.09)",
         line=dict(color="rgba(0,0,0,0)"),
         hoverinfo="skip",
         name="95% Gaussian-approx. band",
@@ -210,7 +210,7 @@ fig.add_trace(
         x=pd.concat([fc_dates, fc_dates[::-1]], ignore_index=True),
         y=pd.concat([fc_df["band_80_high"], fc_df["band_80_low"][::-1]], ignore_index=True),
         fill="toself",
-        fillcolor="rgba(212, 175, 55, 0.18)",
+        fillcolor="rgba(255, 159, 0, 0.16)",
         line=dict(color="rgba(0,0,0,0)"),
         hoverinfo="skip",
         name="80% Gaussian-approx. band",
@@ -261,33 +261,35 @@ fig.add_trace(
 
 fig.update_layout(
     title=dict(
-        text=f"{purity} gold: historical vs. {horizon_days}-step experimental forecast (₹/10g)",
-        font=dict(color=PLOTLY_TEXT, size=14),
+        text=f"{purity} GOLD: HISTORICAL VS {horizon_days}-STEP EXPERIMENTAL FORECAST (₹/10G)",
+        font=dict(color="#FF9F00", size=12, family="JetBrains Mono, monospace"),
         x=0.0,
     ),
     paper_bgcolor=PLOTLY_BG,
     plot_bgcolor=PLOTLY_PANEL,
-    font=dict(color=PLOTLY_TEXT, size=12),
+    font=dict(color=PLOTLY_TEXT, size=10.5, family="JetBrains Mono, monospace"),
     legend=dict(
         orientation="h",
         yanchor="bottom",
-        y=1.02,
+        y=1.01,
         xanchor="right",
         x=1.0,
         bgcolor="rgba(0,0,0,0)",
+        font=dict(size=10),
     ),
-    margin=dict(l=68, r=20, t=60, b=46),
-    height=460,
+    margin=dict(l=60, r=16, t=46, b=32),
+    height=390,
     hovermode="x unified",
-    hoverlabel=dict(bgcolor="#0F172A", bordercolor="#334155", font=dict(color="#F8FAFC", size=12)),
-    xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#243044", zeroline=False, showgrid=False),
+    hoverlabel=dict(bgcolor="#111820", bordercolor="#FF9F00", font=dict(color="#F1F5F9", size=11, family="JetBrains Mono, monospace")),
+    xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", zeroline=False, showgrid=True, tickfont=dict(size=10)),
     yaxis=dict(
-        title="Price (₹/10g)",
+        title=dict(text="Price (₹/10g)", font=dict(size=10, color="#8B98A5")),
         gridcolor=PLOTLY_GRID,
-        linecolor="#243044",
+        linecolor="#2D3A48",
         zeroline=False,
         tickprefix="₹",
         tickformat=",.0f",
+        tickfont=dict(size=10),
     ),
 )
 

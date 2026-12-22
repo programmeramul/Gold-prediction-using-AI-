@@ -1,4 +1,4 @@
-"""Main entrypoint for the Gold AI Market Intelligence & Forecasting platform."""
+"""Main entrypoint for the GOLD AI Bloomberg-inspired Commodity Terminal."""
 
 import streamlit as st
 
@@ -17,8 +17,9 @@ from utils.theme import (
     render_sidebar_section_label,
 )
 
-# Unlock full screen width and consistent expanded sidebar across all 7 pages
+# Full-width dense workstation layout across all 7 pages
 st.set_page_config(
+    page_title="GOLD AI | Commodity Terminal",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -26,97 +27,143 @@ st.set_page_config(
 apply_platform_css()
 init_default_state()
 
-# Brand header at the top of the sidebar rail
+# Define the 7 existing terminal pages (zero routes removed)
+p_overview = st.Page(
+    "app_pages/overview.py",
+    title="Market Overview",
+    url_path="overview",
+    icon=":material/monitoring:",
+    default=True,
+    help="6-panel workstation: Gold Market Monitor, Price Chart, AI Forecast, Analytics, Model Intelligence, Data Provenance.",
+)
+p_historical = st.Page(
+    "app_pages/historical.py",
+    title="Historical Prices",
+    url_path="historical",
+    icon=":material/history:",
+    help="Compare 24K primary rates with 22K and 18K purity-scaled views, filter by date/basis, export CSV.",
+)
+p_eda = st.Page(
+    "app_pages/eda.py",
+    title="Exploratory Analysis",
+    url_path="eda",
+    icon=":material/analytics:",
+    help="Interactive Plotly EDA: SMAs, monthly/yearly trends, returns, outliers, volatility, basis comparison.",
+)
+p_models = st.Page(
+    "app_pages/models.py",
+    title="Model Comparison",
+    url_path="models",
+    icon=":material/model_training:",
+    help="Saved 24K Ridge evaluation vs naive baseline and optional read-only 4-model comparison.",
+)
+p_forecast = st.Page(
+    "app_pages/forecast.py",
+    title="Price Prediction",
+    url_path="forecast",
+    icon=":material/trending_up:",
+    help="Next-day and exploratory 7/30/90-day forecasts with Gaussian-approximated residual bands and SQLite save.",
+)
+p_history = st.Page(
+    "app_pages/history.py",
+    title="Prediction History",
+    url_path="history",
+    icon=":material/database:",
+    help="Read-only inspection of stored SQLite model runs and predictions (is_actual=0).",
+)
+p_about = st.Page(
+    "app_pages/about.py",
+    title="About Project",
+    url_path="about",
+    icon=":material/info:",
+    help="System architecture, dataset provenance, limitations, and academic disclaimer.",
+)
+
+# Plain-English command jump map (no fake Bloomberg function codes)
+CMD_TARGETS = {
+    "overview": p_overview,
+    "market": p_overview,
+    "market overview": p_overview,
+    "home": p_overview,
+    "terminal": p_overview,
+    "historical": p_historical,
+    "history price": p_historical,
+    "prices": p_historical,
+    "historical prices": p_historical,
+    "eda": p_eda,
+    "analysis": p_eda,
+    "exploratory": p_eda,
+    "exploratory analysis": p_eda,
+    "volatility": p_eda,
+    "models": p_models,
+    "model": p_models,
+    "model comparison": p_models,
+    "compare": p_models,
+    "ml": p_models,
+    "ridge": p_models,
+    "forecast": p_forecast,
+    "predict": p_forecast,
+    "prediction": p_forecast,
+    "price prediction": p_forecast,
+    "ai": p_forecast,
+    "history": p_history,
+    "db": p_history,
+    "sqlite": p_history,
+    "prediction history": p_history,
+    "log": p_history,
+    "about": p_about,
+    "project": p_about,
+    "about project": p_about,
+    "docs": p_about,
+}
+
+
+def _handle_command_jump() -> None:
+    raw = str(st.session_state.get("term_cmd_input", "")).strip().lower()
+    st.session_state["term_cmd_input"] = ""
+    if not raw:
+        return
+    if raw in CMD_TARGETS:
+        st.session_state["_term_pending_page"] = CMD_TARGETS[raw]
+        st.session_state["_term_cmd_error"] = ""
+        return
+    for kw, target in CMD_TARGETS.items():
+        if raw in kw or kw in raw:
+            st.session_state["_term_pending_page"] = target
+            st.session_state["_term_cmd_error"] = ""
+            return
+    st.session_state["_term_cmd_error"] = f"Unknown view: '{raw}'"
+
+
 with st.sidebar:
     render_sidebar_brand()
+    st.text_input(
+        "Quick Jump",
+        placeholder="Jump: forecast, eda, models…",
+        key="term_cmd_input",
+        on_change=_handle_command_jump,
+        label_visibility="collapsed",
+        help="Type a section name (overview, historical, eda, models, forecast, history, about) and press Enter.",
+    )
+    if st.session_state.get("_term_cmd_error"):
+        st.caption(f":orange[{st.session_state['_term_cmd_error']}]")
 
-# Define 7-page sidebar navigation (reuses Phase 1-5 modules untouched)
+pending_page = st.session_state.pop("_term_pending_page", None)
+if pending_page is not None:
+    st.switch_page(pending_page)
+
 page = st.navigation(
     {
-        "Market & Analysis": [
-            st.Page(
-                "app_pages/overview.py",
-                title="Market Overview",
-                url_path="overview",
-                icon=":material/monitoring:",
-                default=True,
-                help=(
-                    "Gold Market Intelligence: headline KPIs, centerpiece price & SMA chart, "
-                    "provenance breakdown, and experimental next-day AI forecast."
-                ),
-            ),
-            st.Page(
-                "app_pages/historical.py",
-                title="Historical Prices",
-                url_path="historical",
-                icon=":material/history:",
-                help=(
-                    "Compare 24K primary rates with 22K and 18K purity-scaled views, "
-                    "filter by date or basis (backfilled vs recorded), and export CSV."
-                ),
-            ),
-            st.Page(
-                "app_pages/eda.py",
-                title="Exploratory Analysis",
-                url_path="eda",
-                icon=":material/analytics:",
-                help=(
-                    "Interactive Plotly EDA: SMAs, monthly/yearly trends, return distribution, "
-                    "flagged outliers, rolling volatility, and basis comparison."
-                ),
-            ),
-        ],
-        "AI Forecasting": [
-            st.Page(
-                "app_pages/models.py",
-                title="Model Comparison",
-                url_path="models",
-                icon=":material/model_training:",
-                help=(
-                    "Saved 24K Ridge evaluation vs naive last-price baseline and optional "
-                    "read-only comparison of all 4 Phase 3 models."
-                ),
-            ),
-            st.Page(
-                "app_pages/forecast.py",
-                title="Price Prediction",
-                url_path="forecast",
-                icon=":material/trending_up:",
-                help=(
-                    "Next-day and exploratory 7/30/90-day forecasts using the saved 24K Ridge "
-                    "model with Gaussian-approximated residual bands and idempotent SQLite save."
-                ),
-            ),
-            st.Page(
-                "app_pages/history.py",
-                title="Prediction History",
-                url_path="history",
-                icon=":material/database:",
-                help=(
-                    "Inspect stored SQLite model runs and generated predictions (is_actual=0) "
-                    "strictly separated from historical market observations."
-                ),
-            ),
-        ],
-        "Reference": [
-            st.Page(
-                "app_pages/about.py",
-                title="About Project",
-                url_path="about",
-                icon=":material/info:",
-                help=(
-                    "Academic overview, system architecture diagram, dataset provenance, "
-                    "methodology limitations, and disclaimer."
-                ),
-            ),
-        ],
+        "MARKET & DATA": [p_overview, p_historical, p_eda],
+        "AI & MODELS": [p_models, p_forecast, p_history],
+        "SYSTEM": [p_about],
     },
     position="sidebar",
 )
 
-# Shared sidebar data controls with subtle label spacing (no excessive divider clutter)
+# Compact sidebar data controls
 with st.sidebar:
-    render_sidebar_section_label("Data Controls")
+    render_sidebar_section_label("DATA FEED")
 
     source_mode = st.segmented_control(
         "Data source",
@@ -232,18 +279,13 @@ with st.sidebar:
                 st.session_state["data_is_synthetic"] = False
                 st.session_state["data_is_uploaded"] = True
                 st.success(
-                    f"Loaded {len(parsed_df):,} rows in memory only.",
+                    f"Loaded {len(parsed_df):,} rows (in-memory only).",
                     icon=":material/check_circle:",
-                    title="Isolated upload",
                 )
             except ValueError as err:
-                st.error(
-                    str(err),
-                    icon=":material/error:",
-                    title="Could not load CSV",
-                )
+                st.error(str(err), icon=":material/error:")
         else:
-            st.caption("Upload a CSV with `date` and price columns (min 120 rows). Session-only.")
+            st.caption("Upload a CSV with `date` and price columns (min 120 rows).")
 
     active_df = st.session_state["active_df"]
     active_meta = st.session_state["data_meta"]
@@ -252,20 +294,19 @@ with st.sidebar:
     if active_meta.basis_counts:
         bf = active_meta.basis_counts.get("backfilled", 0)
         rec = active_meta.basis_counts.get("recorded", 0)
-        basis_line = f"<br><strong>Basis:</strong> {bf:,} backfilled · {rec:,} recorded"
+        basis_line = f"<br><strong>BASIS:</strong> {bf:,} BF · {rec:,} REC"
     db_line = (
-        f"{db_counts['historical_gold_prices']:,} hist · "
-        f"{db_counts['model_runs']} run · {db_counts['predictions']} pred"
+        f"{db_counts['historical_gold_prices']:,}H / {db_counts['model_runs']}R / {db_counts['predictions']}P"
         if db_counts is not None
-        else "Not initialized"
+        else "UNINIT"
     )
     st.html(
         f"""
-        <div class="gold-sidebar-meta">
-          <strong>Unit:</strong> {active_meta.currency_code} {active_meta.unit_label}<br>
-          <strong>Purity:</strong> {active_meta.purity_label} · {len(active_df):,} rows
+        <div class="term-rail-meta">
+          <strong>UNIT:</strong> {active_meta.currency_code} {active_meta.unit_label}<br>
+          <strong>ROWS:</strong> {len(active_df):,} ({active_meta.purity_label})
           {basis_line}<br>
-          <strong>SQLite:</strong> {db_line}
+          <strong>SQLITE:</strong> {db_line}
         </div>
         """
     )

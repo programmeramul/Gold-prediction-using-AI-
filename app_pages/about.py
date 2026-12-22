@@ -10,10 +10,10 @@ manifest = get_cached_manifest()
 render_page_header(
     title="About Project",
     subtitle="System architecture, dataset provenance, honest ML evaluation summary, and key limitations for this academic engineering mini-project.",
-    kicker="Architecture & Methodology",
+    kicker="GOLD AI TERMINAL · SYSTEM REFERENCE",
     badges=[
-        ("Academic Mini-Project", "accent"),
-        ("Python · scikit-learn · Plotly · SQLite", "default"),
+        ("ACADEMIC MINI-PROJECT", "accent"),
+        ("PYTHON · SCIKIT-LEARN · PLOTLY · SQLITE", "default"),
     ],
 )
 
@@ -36,7 +36,7 @@ with st.card("System architecture", icon=":material/account_tree:"):
         alt="End-to-end architecture flowchart from raw CSV datasets through EDA, ML, prediction engine, SQLite, and Streamlit dashboard",
     )
 
-col1, col2 = st.columns(2, gap="medium")
+col1, col2 = st.columns(2, gap="small")
 with col1.card("Dataset provenance & quality", icon=":material/dataset:"):
     if manifest:
         st.markdown(

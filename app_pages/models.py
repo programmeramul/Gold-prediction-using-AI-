@@ -37,10 +37,10 @@ b = meta["baseline"]
 render_page_header(
     title="Model Comparison",
     subtitle="Persisted Phase 3 primary 24K evaluation (zero retraining on load). 22K and 18K scaled views share identical relative error (MAPE, R²).",
-    kicker="Machine Learning Evaluation",
+    kicker="GOLD AI TERMINAL · MODEL INTELLIGENCE",
     badges=[
         (meta["model_name"], "accent"),
-        ("Below Naive Baseline", "warn"),
+        ("BELOW NAIVE BASELINE", "warn"),
     ],
 )
 
@@ -138,20 +138,20 @@ with st.card(
     caption="Zero-retraining inference of saved model on the 81 held-out test rows",
 ):
     fig_avp = build_actual_vs_predicted_figure(ridge_res, currency_symbol="₹")
-    fig_avp.update_layout(height=410)
+    fig_avp.update_layout(height=350)
     st.plotly_chart(
         fig_avp,
         alt="Actual versus predicted 24K gold price for saved Ridge model on hold-out test set",
     )
 
-c_left, c_right = st.columns(2, gap="medium")
+c_left, c_right = st.columns(2, gap="small")
 with c_left.card(
     "Feature importance (saved Ridge)",
     icon=":material/bar_chart:",
     caption="Normalized absolute standardized coefficients across the 11 lean predictors",
 ):
     fig_imp = build_feature_importance_figure(ridge_res)
-    fig_imp.update_layout(height=360)
+    fig_imp.update_layout(height=310)
     st.plotly_chart(
         fig_imp,
         alt="Normalized feature importance for the saved 24K Ridge regression model",
@@ -163,7 +163,7 @@ with c_right.card(
     caption="Actual minus predicted price (₹/10g) across the 81 test observations",
 ):
     fig_res = build_residual_figure(ridge_res, currency_symbol="₹")
-    fig_res.update_layout(height=360)
+    fig_res.update_layout(height=310)
     st.plotly_chart(
         fig_res,
         alt="Hold-out test residuals over time for the saved 24K Ridge model",

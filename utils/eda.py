@@ -380,12 +380,12 @@ def build_price_ma_plotly_figure(
         fig.add_vrect(
             x0=rec_start,
             x1=eda_df["date"].max(),
-            fillcolor="rgba(16, 185, 129, 0.08)",
+            fillcolor="rgba(0, 193, 118, 0.08)",
             layer="below",
-            line=dict(color="rgba(16, 185, 129, 0.35)", width=1, dash="dot"),
-            annotation_text="Live recorded",
+            line=dict(color="rgba(0, 193, 118, 0.40)", width=1, dash="dot"),
+            annotation_text="RECORDED",
             annotation_position="top left",
-            annotation_font=dict(color="#6EE7B7", size=11),
+            annotation_font=dict(color="#00C176", size=9, family="JetBrains Mono, monospace"),
         )
 
     fig.add_trace(
@@ -532,9 +532,9 @@ def build_volatility_plotly_figure(
                 y=eda_df["rolling_vol_30d"] * 100.0,
                 name="30-day volatility",
                 mode="lines",
-                line=dict(color=GOLD_24K, width=2.1),
+                line=dict(color=GOLD_24K, width=2.0),
                 fill="tozeroy",
-                fillcolor="rgba(251, 191, 36, 0.12)",
+                fillcolor="rgba(255, 159, 0, 0.12)",
             )
         )
     _apply_dark_gold_layout(

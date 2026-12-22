@@ -27,8 +27,8 @@ else:
 
 render_page_header(
     title="Historical Prices",
-    subtitle=f"Verified historical actual and reference series from {source_label} — zero predicted values on this page.",
-    kicker="Market Data",
+    subtitle=f"Verified historical actual and reference series from {source_label} — zero predicted values.",
+    kicker="GOLD AI TERMINAL · MARKET DATA",
     badges=badges,
 )
 
@@ -57,7 +57,7 @@ if not is_uploaded and "bhavflow" in meta.filename.lower():
         caption="24K is the primary reference series; 22K (22/24) and 18K (18/24) are purity-scaled views (not independent retail quotes)",
     ):
         fig_pur = build_purity_comparison_plotly_figure(purities, currency_symbol="₹")
-        fig_pur.update_layout(height=420)
+        fig_pur.update_layout(height=360)
         st.plotly_chart(
             fig_pur,
             alt="Historical INR per 10g overlay comparing 24K primary gold with 22K and 18K scaled views",
@@ -154,7 +154,7 @@ with st.card(
     st.dataframe(
         display_df,
         hide_index=True,
-        height=440,
+        height=400,
         column_config=column_config,
         alt=f"Filtered historical gold prices for {meta.purity_label}",
     )

@@ -22,10 +22,10 @@ purities = get_cached_processed_purities()
 render_page_header(
     title="Exploratory Analysis",
     subtitle="Trend structure, moving averages, return distribution, rolling volatility, and provenance diagnostics across the 423-row Bhavflow series.",
-    kicker="Statistical Diagnostics",
+    kicker="GOLD AI TERMINAL · STATISTICAL DIAGNOSTICS",
     badges=[
         ("2025-10-25 → 2026-12-22", "default"),
-        ("423 Daily Rows", "accent"),
+        ("423 DAILY ROWS", "accent"),
     ],
 )
 
@@ -75,20 +75,20 @@ with st.card(
     ),
 ):
     fig_ma = build_price_ma_plotly_figure(eda_df, purity_label=purity, currency_symbol="₹")
-    fig_ma.update_layout(height=430)
+    fig_ma.update_layout(height=360)
     st.plotly_chart(
         fig_ma,
         alt=f"Gold {purity} price with 7, 20, 50, and 200-day moving averages",
     )
 
-col_l, col_r = st.columns(2, gap="medium")
+col_l, col_r = st.columns(2, gap="small")
 with col_l.card(
     "Monthly average comparison",
     icon=":material/bar_chart:",
     caption="Muted bars with * denote partial months (2025-10, 2025-12, 2026-12)",
 ):
     fig_mo = build_monthly_comparison_plotly_figure(monthly_df, purity_label=purity, currency_symbol="₹")
-    fig_mo.update_layout(height=350)
+    fig_mo.update_layout(height=290)
     st.plotly_chart(
         fig_mo,
         alt=f"Monthly average gold {purity} price in INR per 10g highlighting partial months",
@@ -100,20 +100,20 @@ with col_r.card(
     caption=f"Daily mean {stats['return_mean_pct']:+.4f}%, std {stats['return_std_pct']:.3f}%, range {stats['return_min_pct']:+.2f}% to {stats['return_max_pct']:+.2f}%",
 ):
     fig_ret = build_return_distribution_plotly_figure(eda_df, outliers_df, purity_label=purity)
-    fig_ret.update_layout(height=350)
+    fig_ret.update_layout(height=290)
     st.plotly_chart(
         fig_ret,
         alt=f"Histogram of daily percentage returns for {purity} gold with flagged outliers",
     )
 
-col_v, col_p = st.columns(2, gap="medium")
+col_v, col_p = st.columns(2, gap="small")
 with col_v.card(
     "Rolling volatility (14d & 30d)",
     icon=":material/waves:",
     caption=f"Annualized with √{stats['annualization_days']} (dataset includes weekends)",
 ):
     fig_vol = build_volatility_plotly_figure(eda_df, purity_label=purity)
-    fig_vol.update_layout(height=350)
+    fig_vol.update_layout(height=290)
     st.plotly_chart(
         fig_vol,
         alt=f"Rolling 14-day and 30-day annualized volatility for {purity} gold",
@@ -128,7 +128,7 @@ with col_p.card(
     ),
 ):
     fig_pur = build_purity_comparison_plotly_figure(purities, currency_symbol="₹")
-    fig_pur.update_layout(height=350)
+    fig_pur.update_layout(height=290)
     st.plotly_chart(
         fig_pur,
         alt="Overlay comparing 24K, 22K, and 18K Indian gold prices in INR per 10g",

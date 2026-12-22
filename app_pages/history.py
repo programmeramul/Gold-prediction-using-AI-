@@ -26,10 +26,10 @@ if counts is None:
 render_page_header(
     title="Prediction History",
     subtitle="Read-only view of local SQLite (data/gold_ai.db). Stored predictions carry is_actual = 0 and are strictly isolated from historical_gold_prices.",
-    kicker="SQLite Audit Log",
+    kicker="GOLD AI TERMINAL · SQLITE AUDIT LOG",
     badges=[
-        (f"{counts['predictions']:,} Predictions", "accent"),
-        ("CHECK (is_actual = 0)", "live"),
+        (f"{counts['predictions']:,} PREDICTIONS", "accent"),
+        ("CHECK (IS_ACTUAL = 0)", "live"),
     ],
 )
 
@@ -106,7 +106,7 @@ else:
         st.dataframe(
             filtered[present_cols],
             hide_index=True,
-            height=390,
+            height=360,
             column_config={
                 "ml_predicted_inr_per_10g": st.column_config.NumberColumn("ML predicted", format="₹%.2f"),
                 "naive_baseline_inr_per_10g": st.column_config.NumberColumn("Naive baseline", format="₹%.2f"),
