@@ -13,14 +13,14 @@ TERMINAL_CSS = """
 /* ===== Compact workstation container & rail ===== */
 @media (min-width: 900px) {
   section[data-testid="stSidebar"] {
-    min-width: 236px !important;
-    max-width: 248px !important;
+    min-width: 242px !important;
+    max-width: 256px !important;
   }
 }
 
 div[data-testid="stMainBlockContainer"] {
   padding-top: 0.65rem !important;
-  padding-bottom: 1.0rem !important;
+  padding-bottom: 0.9rem !important;
   padding-left: 1.0rem !important;
   padding-right: 1.0rem !important;
   max-width: 100% !important;
@@ -30,18 +30,18 @@ div[data-testid="stVerticalBlock"] {
   gap: 0.45rem !important;
 }
 
-/* Compact sidebar navigation items */
+/* Compact sidebar navigation items (+readability) */
 section[data-testid="stSidebar"] div[data-testid="stSidebarNav"] {
   padding-top: 0.1rem !important;
 }
 section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"] {
-  padding-top: 0.24rem !important;
-  padding-bottom: 0.24rem !important;
-  padding-left: 0.45rem !important;
-  padding-right: 0.45rem !important;
+  padding-top: 0.28rem !important;
+  padding-bottom: 0.28rem !important;
+  padding-left: 0.48rem !important;
+  padding-right: 0.48rem !important;
   border-radius: 2px !important;
-  font-size: 0.80rem !important;
-  min-height: 1.75rem !important;
+  font-size: 0.85rem !important;
+  min-height: 1.85rem !important;
   border-left: 2px solid transparent;
 }
 section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="page"] {
@@ -51,12 +51,12 @@ section[data-testid="stSidebar"] [data-testid="stSidebarNavLink"][aria-current="
   font-weight: 600 !important;
 }
 section[data-testid="stSidebar"] [data-testid="stNavSectionHeader"] {
-  font-size: 0.64rem !important;
-  letter-spacing: 0.11em !important;
+  font-size: 0.70rem !important;
+  letter-spacing: 0.10em !important;
   text-transform: uppercase !important;
   color: #FF9F00 !important;
   padding-top: 0.45rem !important;
-  padding-bottom: 0.15rem !important;
+  padding-bottom: 0.16rem !important;
   margin-bottom: 0 !important;
 }
 section[data-testid="stSidebar"] hr {
@@ -64,7 +64,7 @@ section[data-testid="stSidebar"] hr {
   border-color: #1F2933 !important;
 }
 
-/* Compact top chrome suppression while preserving sidebar expand button */
+/* Compact top chrome while preserving sidebar toggle */
 header[data-testid="stHeader"] {
   background-color: #080B0F !important;
   height: 2.1rem !important;
@@ -74,14 +74,14 @@ header[data-testid="stHeader"] {
 .term-brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.52rem;
   padding: 0.1rem 0 0.5rem 0;
   border-bottom: 1px solid #FF9F00;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.32rem;
 }
 .term-brand-title {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.92rem;
+  font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: #FF9F00;
@@ -89,8 +89,8 @@ header[data-testid="stHeader"] {
 }
 .term-brand-sub {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.60rem;
-  letter-spacing: 0.12em;
+  font-size: 0.66rem;
+  letter-spacing: 0.10em;
   color: #8B98A5;
   text-transform: uppercase;
   margin-top: 0.1rem;
@@ -98,26 +98,26 @@ header[data-testid="stHeader"] {
 
 .term-rail-label {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.70rem;
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.10em;
   text-transform: uppercase;
   color: #FF9F00;
-  margin: 0.55rem 0 0.2rem 0;
-  padding-bottom: 0.15rem;
+  margin: 0.55rem 0 0.22rem 0;
+  padding-bottom: 0.16rem;
   border-bottom: 1px solid #1F2933;
 }
 
 .term-rail-meta {
   margin-top: 0.5rem;
-  padding: 0.45rem 0.55rem;
+  padding: 0.48rem 0.58rem;
   background-color: #111820;
   border: 1px solid #1F2933;
   border-left: 2px solid #FF9F00;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.67rem;
-  line-height: 1.5;
-  color: #8B98A5;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: #9AA6B2;
 }
 .term-rail-meta strong {
   color: #F1F5F9;
@@ -130,42 +130,42 @@ header[data-testid="stHeader"] {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem 0.9rem;
-  padding: 0.34rem 0.65rem;
+  gap: 0.4rem 0.95rem;
+  padding: 0.38rem 0.68rem;
   background-color: #111820;
   border: 1px solid #1F2933;
   border-top: 2px solid #FF9F00;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   color: #CBD5E1;
 }
 .term-topbar-left {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem 0.8rem;
+  gap: 0.45rem 0.82rem;
 }
 .term-logo-pill {
   font-weight: 700;
   color: #080B0F;
   background-color: #FF9F00;
-  padding: 0.08rem 0.42rem;
-  font-size: 0.70rem;
+  padding: 0.1rem 0.46rem;
+  font-size: 0.75rem;
   letter-spacing: 0.08em;
 }
 .term-status-dot {
   display: inline-block;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   background-color: #FFD43B;
-  margin-right: 0.28rem;
+  margin-right: 0.3rem;
   vertical-align: middle;
 }
 .term-kv-k {
   color: #8B98A5;
-  font-size: 0.64rem;
+  font-size: 0.70rem;
   text-transform: uppercase;
-  margin-right: 0.2rem;
+  margin-right: 0.24rem;
 }
 .term-kv-v {
   color: #F1F5F9;
@@ -194,31 +194,31 @@ header[data-testid="stHeader"] {
 .term-tick-item {
   display: flex;
   align-items: baseline;
-  gap: 0.48rem;
-  padding: 0.28rem 0.72rem;
+  gap: 0.5rem;
+  padding: 0.32rem 0.75rem;
   border-right: 1px solid #1F2933;
-  flex: 1 1 180px;
+  flex: 1 1 200px;
   min-width: 0;
 }
 .term-tick-item:last-child {
   border-right: none;
 }
 .term-tick-sym {
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #FF9F00;
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
 .term-tick-px {
-  font-size: 0.80rem;
+  font-size: 0.87rem;
   font-weight: 700;
   color: #F1F5F9;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .term-tick-chg {
-  font-size: 0.67rem;
+  font-size: 0.74rem;
   font-weight: 600;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -235,24 +235,32 @@ header[data-testid="stHeader"] {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.3rem 0.75rem;
-  padding: 0.24rem 0.5rem;
+  gap: 0.3rem 0.7rem;
+  padding: 0.28rem 0.54rem;
   background-color: #161F2A;
   border: 1px solid #1F2933;
   border-left: 3px solid #FF9F00;
   font-family: 'JetBrains Mono', monospace;
-  margin-bottom: 0.15rem;
+  margin-bottom: 0.16rem;
+}
+.term-panel-hdr-accent {
+  background: linear-gradient(90deg, #211808 0%, #161F2A 65%);
+  border-color: #4A3510;
+  border-left: 3px solid #FFD43B;
+}
+.term-panel-hdr-accent .term-panel-title {
+  color: #FFD43B;
 }
 .term-panel-title {
-  font-size: 0.71rem;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: #FF9F00;
 }
 .term-panel-sub {
-  font-size: 0.63rem;
-  color: #8B98A5;
+  font-size: 0.69rem;
+  color: #9AA6B2;
 }
 
 /* ===== Subpage Compact Header Strip ===== */
@@ -262,7 +270,7 @@ header[data-testid="stHeader"] {
   align-items: center;
   justify-content: space-between;
   gap: 0.4rem 1rem;
-  padding: 0.38rem 0.65rem;
+  padding: 0.42rem 0.68rem;
   margin-bottom: 0.4rem;
   background-color: #111820;
   border: 1px solid #1F2933;
@@ -270,36 +278,36 @@ header[data-testid="stHeader"] {
 }
 .term-page-kicker {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.60rem;
+  font-size: 0.67rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.10em;
   color: #FF9F00;
-  margin-bottom: 0.1rem;
+  margin-bottom: 0.12rem;
 }
 .term-page-title {
-  font-size: 1.08rem;
+  font-size: 1.14rem;
   font-weight: 700;
   color: #F1F5F9;
   margin: 0;
   line-height: 1.2;
 }
 .term-page-sub {
-  font-size: 0.76rem;
-  color: #8B98A5;
-  margin: 0.1rem 0 0 0;
+  font-size: 0.82rem;
+  color: #9AA6B2;
+  margin: 0.12rem 0 0 0;
 }
 .term-badges {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: 0.34rem;
   align-items: center;
 }
 .term-badge {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.64rem;
+  font-size: 0.70rem;
   font-weight: 600;
-  padding: 0.14rem 0.42rem;
+  padding: 0.16rem 0.46rem;
   background-color: #0C1117;
   border: 1px solid #2D3A48;
   color: #CBD5E1;
@@ -312,20 +320,20 @@ header[data-testid="stHeader"] {
 
 /* ===== Notice / Data Quality Bar ===== */
 .term-notice {
-  padding: 0.25rem 0.55rem;
-  margin: 0.15rem 0 0.3rem 0;
+  padding: 0.28rem 0.58rem;
+  margin: 0.14rem 0 0.28rem 0;
   background-color: #14191F;
   border: 1px solid #2D3A48;
   border-left: 3px solid #FFD43B;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
+  font-size: 0.74rem;
   color: #CBD5E1;
 }
 .term-notice strong {
   color: #FFD43B;
 }
 
-/* ===== Terminal HTML Data Tables (dense aligned monitors) ===== */
+/* ===== Terminal HTML Data Tables (dense aligned monitors, +readability) ===== */
 .term-table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -336,16 +344,16 @@ header[data-testid="stHeader"] {
   width: 100%;
   border-collapse: collapse;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.70rem;
+  font-size: 0.77rem;
   font-variant-numeric: tabular-nums;
 }
 .term-table th {
   text-align: right;
-  padding: 0.28rem 0.42rem;
+  padding: 0.32rem 0.46rem;
   background-color: #161F2A;
   color: #FF9F00;
   font-weight: 700;
-  font-size: 0.62rem;
+  font-size: 0.69rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border-bottom: 1px solid #2D3A48;
@@ -356,8 +364,8 @@ header[data-testid="stHeader"] {
 }
 .term-table td {
   text-align: right;
-  padding: 0.28rem 0.42rem;
-  color: #E2E8F0;
+  padding: 0.32rem 0.46rem;
+  color: #E5ECF3;
   border-bottom: 1px solid #182029;
   white-space: nowrap;
 }
@@ -368,10 +376,10 @@ header[data-testid="stHeader"] {
   background-color: #141D28;
 }
 .term-table tr.row-highlight td {
-  background-color: rgba(255, 159, 0, 0.07);
+  background-color: rgba(255, 159, 0, 0.08);
 }
 .term-table tr.row-baseline td {
-  background-color: rgba(0, 193, 118, 0.06);
+  background-color: rgba(0, 193, 118, 0.07);
 }
 
 /* ===== Key-Value Compact Terminal Block ===== */
@@ -383,31 +391,86 @@ header[data-testid="stHeader"] {
   border: 1px solid #1F2933;
   font-family: 'JetBrains Mono', monospace;
 }
+.term-kv-grid-fc {
+  border-color: #4A3510;
+  border-top: 2px solid #FFD43B;
+}
 .term-kv-cell {
   background-color: #0C1117;
-  padding: 0.30rem 0.48rem;
+  padding: 0.36rem 0.52rem;
+}
+.term-kv-cell-hero {
+  background-color: #161209;
+  border-left: 2px solid #FFD43B;
 }
 .term-kv-lbl {
-  font-size: 0.59rem;
+  font-size: 0.66rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #8B98A5;
+  letter-spacing: 0.05em;
+  color: #9AA6B2;
+  font-weight: 600;
 }
 .term-kv-val {
-  font-size: 0.80rem;
+  font-size: 0.88rem;
   font-weight: 700;
   color: #F1F5F9;
-  margin-top: 0.08rem;
+  margin-top: 0.1rem;
   font-variant-numeric: tabular-nums;
+}
+.term-kv-val-hero {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #FFD43B;
+  margin-top: 0.1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== Prominent Forecast Horizon Controls (1D / 7D / 30D / 90D) ===== */
+.st-key-term_fc_horizon [data-baseweb="button-group"],
+.st-key-pred_horizon_days [data-baseweb="button-group"] {
+  width: 100%;
+  gap: 4px !important;
+}
+.st-key-term_fc_horizon button,
+.st-key-pred_horizon_days button {
+  font-family: 'JetBrains Mono', monospace !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em !important;
+  border: 1px solid #3B4958 !important;
+  background-color: #111820 !important;
+  color: #E2E8F0 !important;
+  border-radius: 2px !important;
+  padding: 0.28rem 0.55rem !important;
+}
+/* Subtle emphasis on 30D horizon key (3rd button) */
+.st-key-term_fc_horizon button:nth-of-type(3),
+.st-key-pred_horizon_days button:nth-of-type(3) {
+  border-color: #8C6A1D !important;
+  color: #FFD43B !important;
+}
+.st-key-term_fc_horizon button:hover,
+.st-key-pred_horizon_days button:hover {
+  border-color: #FF9F00 !important;
+  color: #FFD43B !important;
+  background-color: #1E180B !important;
+}
+.st-key-term_fc_horizon button[aria-checked="true"],
+.st-key-term_fc_horizon button[aria-pressed="true"],
+.st-key-pred_horizon_days button[aria-checked="true"],
+.st-key-pred_horizon_days button[aria-pressed="true"] {
+  background-color: #FF9F00 !important;
+  border-color: #FFD43B !important;
+  color: #080B0F !important;
 }
 
 /* ===== Split Provenance Bar ===== */
 .term-bar-track {
   display: flex;
   width: 100%;
-  height: 8px;
+  height: 9px;
   background-color: #1F2933;
-  margin: 0.25rem 0;
+  margin: 0.3rem 0;
   overflow: hidden;
 }
 .term-bar-bf {
@@ -425,11 +488,11 @@ div[data-testid="stMetric"] {
   border: 1px solid #1F2933 !important;
   border-top: 2px solid #FF9F00 !important;
   border-radius: 2px !important;
-  padding: 0.45rem 0.65rem !important;
+  padding: 0.48rem 0.68rem !important;
 }
 div[data-testid="stMetricLabel"] p {
   font-family: 'JetBrains Mono', monospace !important;
-  font-size: 0.64rem !important;
+  font-size: 0.70rem !important;
   text-transform: uppercase !important;
   letter-spacing: 0.06em !important;
   color: #FF9F00 !important;
@@ -442,7 +505,7 @@ div[data-testid="stMetricValue"] {
 }
 div[data-testid="stMetricDelta"] {
   font-family: 'JetBrains Mono', monospace !important;
-  font-size: 0.70rem !important;
+  font-size: 0.75rem !important;
 }
 
 /* Compact bordered containers (panels) */
@@ -450,7 +513,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
   background-color: #111820 !important;
   border-color: #1F2933 !important;
   border-radius: 2px !important;
-  padding: 0.45rem 0.55rem !important;
+  padding: 0.46rem 0.56rem !important;
 }
 
 /* Forecast identity strip (Price Prediction page) */
@@ -458,42 +521,45 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1px;
-  background-color: #1F2933;
-  border: 1px solid #1F2933;
-  border-left: 3px solid #FF9F00;
+  background-color: #2D3A48;
+  border: 1px solid #4A3510;
+  border-left: 3px solid #FFD43B;
   font-family: 'JetBrains Mono', monospace;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.28rem;
 }
 .term-fs-cell {
   background-color: #0C1117;
-  padding: 0.4rem 0.58rem;
+  padding: 0.44rem 0.62rem;
 }
 .term-fs-lbl {
-  font-size: 0.60rem;
+  font-size: 0.67rem;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #8B98A5;
+  letter-spacing: 0.05em;
+  color: #9AA6B2;
   font-weight: 600;
 }
 .term-fs-val {
-  font-size: 0.88rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: #F1F5F9;
-  margin-top: 0.1rem;
+  margin-top: 0.12rem;
   font-variant-numeric: tabular-nums;
 }
 
 /* Subtle warning/disclaimer footer box inside panels */
 .term-disclaimer {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.63rem;
-  line-height: 1.4;
-  color: #8B98A5;
-  padding: 0.28rem 0.45rem;
+  font-size: 0.69rem;
+  line-height: 1.45;
+  color: #9AA6B2;
+  padding: 0.34rem 0.50rem;
   background-color: #0C1117;
   border: 1px solid #1F2933;
   border-left: 2px solid #FFD43B;
-  margin-top: 0.2rem;
+  margin-top: 0.26rem;
+}
+.term-disclaimer strong {
+  color: #FFD43B;
 }
 </style>
 """
@@ -533,11 +599,12 @@ def render_sidebar_section_label(text: str) -> None:
     st.html(f'<div class="term-rail-label">{html.escape(text)}</div>')
 
 
-def render_panel_header(title: str, subtitle: str = "") -> None:
-    """Render a tight orange Bloomberg-style panel header bar."""
+def render_panel_header(title: str, subtitle: str = "", accent: bool = False) -> None:
+    """Render a tight orange (or highlighted gold) Bloomberg-style panel header bar."""
+    cls = "term-panel-hdr term-panel-hdr-accent" if accent else "term-panel-hdr"
     sub_html = f'<span class="term-panel-sub">{html.escape(subtitle)}</span>' if subtitle else ""
     st.html(
-        f'<div class="term-panel-hdr">'
+        f'<div class="{cls}">'
         f'<span class="term-panel-title">{html.escape(title)}</span>'
         f'{sub_html}'
         f'</div>'
@@ -576,10 +643,7 @@ def render_terminal_topbar(
 
 
 def render_ticker_strip(items: list[dict[str, str]]) -> None:
-    """Render a compact horizontal ticker strip from verified dataset rows only.
-
-    Each item dict has keys: symbol, price, chg_1d, chg_1d_cls, chg_30d, chg_30d_cls.
-    """
+    """Render a compact horizontal ticker strip from verified dataset rows only."""
     cells = []
     for it in items:
         cells.append(

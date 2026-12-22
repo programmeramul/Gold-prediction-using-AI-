@@ -339,29 +339,31 @@ def analyze_purity_relationships(purity_dfs: dict[str, pd.DataFrame]) -> dict[st
 
 def _apply_dark_gold_layout(fig: go.Figure, title: str, yaxis_title: str) -> go.Figure:
     fig.update_layout(
-        title=dict(text=title, font=dict(color="#FF9F00", size=12, family="JetBrains Mono, monospace"), x=0.0, xanchor="left"),
+        title=dict(text=title, font=dict(color="#FF9F00", size=12, family="JetBrains Mono, monospace"), x=0.0, xanchor="left", y=0.97),
         paper_bgcolor=PLOTLY_BG,
         plot_bgcolor=PLOTLY_PANEL,
-        font=dict(color=PLOTLY_TEXT, size=10.5, family="JetBrains Mono, monospace"),
+        font=dict(color=PLOTLY_TEXT, size=11, family="JetBrains Mono, monospace"),
         legend=dict(
             orientation="h",
             yanchor="bottom",
-            y=1.01,
-            xanchor="right",
-            x=1.0,
-            font=dict(size=10, color="#CBD5E1"),
+            y=1.03,
+            xanchor="left",
+            x=0.0,
+            font=dict(size=10.5, color="#CBD5E1"),
             bgcolor="rgba(0,0,0,0)",
         ),
-        margin=dict(l=58, r=14, t=42, b=30),
+        margin=dict(l=64, r=18, t=58, b=38),
         hovermode="x unified",
-        hoverlabel=dict(bgcolor="#111820", bordercolor="#FF9F00", font=dict(color="#F1F5F9", size=11, family="JetBrains Mono, monospace")),
-        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", zeroline=False, showgrid=True, tickfont=dict(size=10)),
+        hoverlabel=dict(bgcolor="#111820", bordercolor="#FF9F00", font=dict(color="#F1F5F9", size=11.5, family="JetBrains Mono, monospace")),
+        modebar=dict(bgcolor="rgba(8,11,15,0.82)", color="#8B98A5", activecolor="#FFD43B"),
+        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", zeroline=False, showgrid=True, tickfont=dict(size=10.5), automargin=True),
         yaxis=dict(
-            title=dict(text=yaxis_title, font=dict(size=10, color="#8B98A5")),
+            title=dict(text=yaxis_title, font=dict(size=10.5, color="#9AA6B2")),
             gridcolor=PLOTLY_GRID,
             linecolor="#2D3A48",
             zeroline=False,
-            tickfont=dict(size=10),
+            tickfont=dict(size=10.5),
+            automargin=True,
         ),
     )
     return fig

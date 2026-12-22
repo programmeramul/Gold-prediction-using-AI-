@@ -23,7 +23,7 @@ from utils.eda import (
     build_price_ma_plotly_figure,
     prepare_eda_frame,
 )
-from utils.ml import MODEL_OPTIONS
+from utils.ml import MODEL_OPTIONS, build_model_comparison_figure
 from utils.predictor import SUPPORTED_HORIZONS, generate_experimental_forecast
 from utils.state import (
     format_inr,
@@ -283,9 +283,10 @@ with col_b:
         currency_symbol="₹",
     )
     fig_main.update_layout(
-        height=328,
+        height=388,
         title=None,
-        margin=dict(l=58, r=12, t=26, b=26),
+        margin=dict(l=64, r=18, t=40, b=34),
+        legend=dict(orientation="h", yanchor="bottom", y=1.03, xanchor="left", x=0.0, font=dict(size=10.5)),
     )
     st.plotly_chart(
         fig_main,
@@ -293,7 +294,7 @@ with col_b:
     )
 
 with col_c:
-    render_panel_header("C · AI FORECAST MONITOR", "EXPERIMENTAL · IS_ACTUAL=0")
+    render_panel_header("C · AI FORECAST MONITOR", "EXPERIMENTAL · IS_ACTUAL=0", accent=True)
     fc_horizon = st.segmented_control(
         "Horizon",
         list(SUPPORTED_HORIZONS),
@@ -327,22 +328,22 @@ with col_c:
 
         st.html(
             f"""
-            <div class="term-kv-grid">
+            <div class="term-kv-grid term-kv-grid-fc">
               <div class="term-kv-cell">
                 <div class="term-kv-lbl">MODEL (24K)</div>
-                <div class="term-kv-val term-org" style="font-size:0.72rem;">{artifact.metadata.get('model_name', 'Ridge regression')}</div>
+                <div class="term-kv-val term-org" style="font-size:0.80rem;">{artifact.metadata.get('model_name', 'Ridge regression')}</div>
               </div>
               <div class="term-kv-cell">
                 <div class="term-kv-lbl">HORIZON / DATE</div>
-                <div class="term-kv-val" style="font-size:0.72rem;">{fc_horizon}D · {target_row['date']}</div>
+                <div class="term-kv-val" style="font-size:0.80rem;">{fc_horizon}D · {target_row['date']}</div>
               </div>
-              <div class="term-kv-cell">
-                <div class="term-kv-lbl">PREDICTED PRICE</div>
-                <div class="term-kv-val term-ylw">{format_inr(pred_px, decimals=2)}</div>
+              <div class="term-kv-cell term-kv-cell-hero">
+                <div class="term-kv-lbl" style="color:#FFD43B;">PREDICTED PRICE</div>
+                <div class="term-kv-val-hero">{format_inr(pred_px, decimals=2)}</div>
               </div>
-              <div class="term-kv-cell">
-                <div class="term-kv-lbl">EXP. MOVE</div>
-                <div class="term-kv-val {mv_cls}">{pct_mv:+.2f}%</div>
+              <div class="term-kv-cell term-kv-cell-hero" style="border-left:none;">
+                <div class="term-kv-lbl" style="color:#FFD43B;">EXP. MOVE</div>
+                <div class="term-kv-val-hero {mv_cls}">{pct_mv:+.2f}%</div>
               </div>
               <div class="term-kv-cell">
                 <div class="term-kv-lbl">NAIVE BASELINE</div>
@@ -353,7 +354,7 @@ with col_c:
                 <div class="term-kv-val {diff_cls}">{format_inr(diff_vs_naive, decimals=2, signed=True)}</div>
               </div>
             </div>
-            <div class="term-table-wrap" style="margin-top:4px;">
+            <div class="term-table-wrap" style="margin-top:5px;">
               <table class="term-table">
                 <thead>
                   <tr>
@@ -376,7 +377,7 @@ with col_c:
                 </tbody>
               </table>
             </div>
-            <div class="term-disclaimer">
+            <div class="term-disclaimer" style="border-left-color:#FF9F00;padding:0.42rem 0.56rem;">
               <strong>EXPERIMENTAL:</strong> Ridge is the best ML candidate but does
               <strong>not</strong> beat the naive baseline (CV RMSE ₹2,553 vs ₹2,488).
               {'Recursive multi-step errors compound. ' if fc_horizon > 1 else ''}
@@ -410,15 +411,16 @@ with col_d:
             )
         )
         fig_vol.update_layout(
-            title=dict(text="30D ANN. VOL (%)", font=dict(color="#FF9F00", size=10, family="JetBrains Mono, monospace"), x=0.0),
+            title=dict(text="30D ANN. VOL (%)", font=dict(color="#FF9F00", size=10.5, family="JetBrains Mono, monospace"), x=0.0, y=0.95),
             paper_bgcolor=PLOTLY_BG,
             plot_bgcolor=PLOTLY_PANEL,
-            font=dict(color=PLOTLY_TEXT, size=9.5, family="JetBrains Mono, monospace"),
-            margin=dict(l=38, r=8, t=26, b=22),
-            height=155,
+            font=dict(color=PLOTLY_TEXT, size=10, family="JetBrains Mono, monospace"),
+            margin=dict(l=44, r=10, t=34, b=28),
+            height=172,
             showlegend=False,
-            xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", tickfont=dict(size=8.5)),
-            yaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", ticksuffix="%", tickfont=dict(size=8.5)),
+            modebar=dict(bgcolor="rgba(8,11,15,0.82)", color="#8B98A5", activecolor="#FFD43B"),
+            xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", tickfont=dict(size=9.5), automargin=True),
+            yaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", ticksuffix="%", tickfont=dict(size=9.5), automargin=True),
         )
         st.plotly_chart(fig_vol, alt="Rolling 30-day annualized volatility chart")
 
@@ -437,15 +439,16 @@ with col_d:
             )
         )
         fig_dd.update_layout(
-            title=dict(text="DRAWDOWN (%)", font=dict(color="#FF9F00", size=10, family="JetBrains Mono, monospace"), x=0.0),
+            title=dict(text="DRAWDOWN (%)", font=dict(color="#FF9F00", size=10.5, family="JetBrains Mono, monospace"), x=0.0, y=0.95),
             paper_bgcolor=PLOTLY_BG,
             plot_bgcolor=PLOTLY_PANEL,
-            font=dict(color=PLOTLY_TEXT, size=9.5, family="JetBrains Mono, monospace"),
-            margin=dict(l=38, r=8, t=26, b=22),
-            height=155,
+            font=dict(color=PLOTLY_TEXT, size=10, family="JetBrains Mono, monospace"),
+            margin=dict(l=44, r=10, t=34, b=28),
+            height=172,
             showlegend=False,
-            xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", tickfont=dict(size=8.5)),
-            yaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", ticksuffix="%", tickfont=dict(size=8.5)),
+            modebar=dict(bgcolor="rgba(8,11,15,0.82)", color="#8B98A5", activecolor="#FFD43B"),
+            xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", tickfont=dict(size=9.5), automargin=True),
+            yaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", ticksuffix="%", tickfont=dict(size=9.5), automargin=True),
         )
         st.plotly_chart(fig_dd, alt="Historical drawdown from peak chart")
 
@@ -461,15 +464,16 @@ with col_d:
         )
     )
     fig_ret.update_layout(
-        title=dict(text="DAILY RETURNS — LAST 90 OBS (%)", font=dict(color="#FF9F00", size=10, family="JetBrains Mono, monospace"), x=0.0),
+        title=dict(text="DAILY RETURNS — LAST 90 OBS (%)", font=dict(color="#FF9F00", size=10.5, family="JetBrains Mono, monospace"), x=0.0, y=0.95),
         paper_bgcolor=PLOTLY_BG,
         plot_bgcolor=PLOTLY_PANEL,
-        font=dict(color=PLOTLY_TEXT, size=9.5, family="JetBrains Mono, monospace"),
-        margin=dict(l=38, r=8, t=26, b=22),
-        height=135,
+        font=dict(color=PLOTLY_TEXT, size=10, family="JetBrains Mono, monospace"),
+        margin=dict(l=44, r=10, t=34, b=28),
+        height=168,
         showlegend=False,
-        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", tickfont=dict(size=8.5)),
-        yaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", ticksuffix="%", tickfont=dict(size=8.5)),
+        modebar=dict(bgcolor="rgba(8,11,15,0.82)", color="#8B98A5", activecolor="#FFD43B"),
+        xaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", tickfont=dict(size=9.5), automargin=True),
+        yaxis=dict(gridcolor=PLOTLY_GRID, linecolor="#2D3A48", ticksuffix="%", tickfont=dict(size=9.5), automargin=True),
     )
     st.plotly_chart(fig_ret, alt="Daily percentage return bar chart over last 90 observations")
 
@@ -523,11 +527,26 @@ with col_e:
             </tbody>
           </table>
         </div>
+        """
+    )
+
+    fig_cmp_mini = build_model_comparison_figure(lb, currency_symbol="₹")
+    fig_cmp_mini.update_layout(
+        title=dict(text="CV RMSE VS TEST RMSE (₹)", font=dict(color="#FF9F00", size=10.5, family="JetBrains Mono, monospace"), x=0.0, y=0.96),
+        height=148,
+        margin=dict(l=54, r=10, t=42, b=26),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0, font=dict(size=9.5)),
+        xaxis=dict(tickfont=dict(size=9), automargin=True),
+        yaxis=dict(tickfont=dict(size=9.5), automargin=True),
+    )
+    st.plotly_chart(fig_cmp_mini, alt="Compact comparison chart of CV RMSE and hold-out test RMSE across models")
+
+    st.html(
+        """
         <div class="term-disclaimer">
-          <strong>VERDICT:</strong> <span class="term-pos">★ Naive baseline</span> ranks #1 overall
-          (lowest CV RMSE &amp; test RMSE). <span class="term-ylw">◆ Ridge regression</span> is saved as
-          best ML candidate (<code>alpha=50</code>) — does <strong>not</strong> beat naive baseline.<br>
-          *Price-level R² ≈ 0.95+ is inflated by anchoring on prior close (zero-return baseline gets 0.9581).
+          <strong>VERDICT:</strong> <span class="term-pos">★ Naive baseline</span> ranks #1 overall.
+          <span class="term-ylw">◆ Ridge</span> is best ML candidate (<code>alpha=50</code>).
+          *Price-level R² ≈ 0.95+ reflects prior-close anchoring.
         </div>
         """
     )
@@ -540,17 +559,20 @@ with col_f:
     bf_pct = bf_n / tot_n * 100.0
     rec_pct = rec_n / tot_n * 100.0
     miss_str = ", ".join(meta.missing_dates) if meta.missing_dates else "None"
+    tr_bf = bundle.get("train_basis_counts", {}).get("backfilled", 0)
+    te_bf = bundle.get("test_basis_counts", {}).get("backfilled", 0)
+    te_rec = bundle.get("test_basis_counts", {}).get("recorded", 0)
 
     st.html(
         f"""
         <div class="term-kv-grid">
           <div class="term-kv-cell">
             <div class="term-kv-lbl">SOURCE FILE</div>
-            <div class="term-kv-val" style="font-size:0.68rem;">{meta.filename}</div>
+            <div class="term-kv-val" style="font-size:0.74rem;">{meta.filename}</div>
           </div>
           <div class="term-kv-cell">
             <div class="term-kv-lbl">COVERAGE</div>
-            <div class="term-kv-val" style="font-size:0.68rem;">{purities['24K']['date'].min().strftime('%Y-%m-%d')} → {purities['24K']['date'].max().strftime('%Y-%m-%d')}</div>
+            <div class="term-kv-val" style="font-size:0.74rem;">{purities['24K']['date'].min().strftime('%Y-%m-%d')} → {purities['24K']['date'].max().strftime('%Y-%m-%d')}</div>
           </div>
           <div class="term-kv-cell">
             <div class="term-kv-lbl">BACKFILLED ({bf_pct:.1f}%)</div>
@@ -576,6 +598,9 @@ with col_f:
             <tbody>
               <tr><td class="left">Missing date(s)</td><td class="term-ylw">{miss_str}</td></tr>
               <tr><td class="left">Duplicates / nulls</td><td class="term-pos">0 / 0</td></tr>
+              <tr><td class="left">Train split ({bundle.get('train_rows', 0)})</td><td>{tr_bf} BF · 0 REC</td></tr>
+              <tr><td class="left">Test split ({bundle.get('test_rows', 0)})</td><td>{te_bf} BF · {te_rec} REC</td></tr>
+              <tr><td class="left">Gap rows excluded</td><td>{bundle.get('excluded_gap_rows', 0)}</td></tr>
               <tr><td class="left">22K / 18K basis</td><td>Derived (22/24, 18/24)</td></tr>
               <tr><td class="left">Live market feed</td><td class="term-neg">NOT CONNECTED</td></tr>
               <tr><td class="left">News wire</td><td class="term-flat">NONE (academic)</td></tr>
