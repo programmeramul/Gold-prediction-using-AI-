@@ -2,7 +2,7 @@
 
 **Project location:** `C:\Users\hooli\OneDrive\Documents\Gold Prrediction using AI`  
 **Academic context:** Engineering mini-project (SQLite + scikit-learn + Streamlit 1.69.0)  
-**Current status:** **Phase 4 complete** — awaiting review & approval to begin **Phase 5**.
+**Current status:** **Phase 5 complete** — awaiting review & approval to begin **Phase 6**.
 
 ---
 
@@ -116,7 +116,7 @@ flowchart LR
 | 2 | Exploratory Data Analysis (EDA) | Phase 1 | Low–Medium | **Complete** |
 | 3 | Machine Learning Development | Phase 1 | Medium | **Complete** |
 | 4 | Prediction Engine | Phase 3 | Medium | **Complete** |
-| 5 | SQLite Database Integration | Phases 1, 3, 4 | Medium | Not started |
+| 5 | SQLite Database Integration | Phases 1, 3, 4 | Medium | **Complete** |
 | 6 | Streamlit 7-Page Dashboard | Phases 2, 4, 5 | High | Not started |
 | 7 | Integration & Quality Assurance | Phase 6 | Medium | Not started |
 | 8 | Documentation & Academic Presentation | Phase 7 | Low–Medium | Not started |
@@ -211,15 +211,23 @@ flowchart LR
   - [x] Complete input/model validation + automated tests pass.
 - **Dependencies:** Phase 3. **Complexity:** Medium.
 
-### Phase 5: SQLite Database Integration
-- **Objective:** Persist dataset metadata, model runs, and prediction history locally using Python's built-in `sqlite3`.
-- **Tasks:**
-  - Design normalized SQLite schema (`data/gold_ai.db`) with tables: `datasets`, `model_runs`, `predictions`.
-  - Validate SQL schema (can apply `database-schema-validator` skill).
-  - Build `utils/db.py` with parameterized queries for insert, query, filter by purity/model, and safe deletion/reset.
-  - Add comprehensive CRUD & schema integrity unit tests using a temporary DB path.
-- **Deliverables:** `utils/schema.sql`, `utils/db.py`, `tests/test_db.py`.
-- **Acceptance Criteria:** Schema passes safety/naming checks; zero SQL injection risk (parameterized queries); DB tests pass cleanly.
+### Phase 5: SQLite Database Integration — **COMPLETE**
+- **Objective:** Persist dataset metadata, historical market observations, model runs, and prediction history locally using Python's built-in `sqlite3`.
+- **Completed Deliverables:**
+  - `utils/schema.sql` — Normalized 4-table schema (`datasets`, `historical_gold_prices`, `model_runs`, `predictions`) with `PRAGMA foreign_keys = ON`, `UNIQUE` duplicate-prevention constraints, `CHECK (is_actual = 0)` guardrail on `predictions`, and `snake_case` naming with `id` primary keys (passed `database-schema-validator` policy checks).
+  - `utils/db.py` — Reusable stdlib `sqlite3` module with parameterized queries, atomic commit/rollback transactions, `DatabaseError` handling, full CRUD helpers, `seed_database_from_project()`, and strict separation of historical observations vs. predictions.
+  - `data/gold_ai.db` — Seeded local SQLite database (`1` dataset, `1,269` historical rows = `423 × 3` purities with `24K` `is_scaled_view=0` and `22K`/`18K` `is_scaled_view=1`, `1` model run `phase3-ridge-v1`, `3` next-day predictions for `2026-12-23` with `is_actual=0`).
+  - `docs/database_schema.md` — ER diagram, constraints, security/transaction notes, and schema architecture.
+  - `tests/test_db.py` — 5 unit tests covering schema creation, CRUD & duplicate prevention, actual-vs-prediction separation (`CHECK (is_actual = 0)`), missing/invalid DB error handling, and idempotent seeding (caught and fixed `ambiguous column name: purity` SQL alias bug in `query_predictions()`).
+- **Verification Results:**
+  - Complete test suite (`test_ml_and_data` + `test_eda` + `test_phase3_ml` + `test_phase4_predictor` + `test_db`): **36/36 passed** (zero warnings).
+- **Acceptance Criteria:**
+  - [x] Built-in `sqlite3` only (no PostgreSQL, MongoDB, Docker, or extra packages).
+  - [x] Actual market prices strictly separated from predictions (`CHECK (is_actual = 0)`).
+  - [x] `24K` primary vs `22K`/`18K` scaled views (`is_scaled_view`, `purity_method`).
+  - [x] Duplicate historical & prediction rows prevented via `UNIQUE` constraints.
+  - [x] Parameterized SQL queries & safe transaction rollback implemented.
+  - [x] All 36 tests pass.
 - **Dependencies:** Phases 1, 3, 4. **Complexity:** Medium.
 
 ### Phase 6: Streamlit Dashboard Development
