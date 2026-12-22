@@ -17,6 +17,7 @@ from utils.state import (
     format_inr,
     get_active_dataset,
     get_cached_predictor,
+    get_cached_processed_purities,
     get_latest_registered_model_run_id,
 )
 
@@ -65,18 +66,21 @@ with st.container(border=True):
     history_window = c3.segmented_control(
         "History shown in chart",
         [60, 120, 252],
-        default=90,
+        default=120,
         required=True,
         format_func=lambda d: f"{d}d",
         key="pred_history_window",
     )
 
-# Compute 24K-based history frame cleanly (avoid double-scaling if user picked 22K/18K in sidebar)
-base_df = active_df[["date", "close"]].copy()
-if active_meta.purity_label == "22K":
-    base_df["close"] = base_df["close"] * (24.0 / 22.0)
-elif active_meta.purity_label == "18K":
-    base_df["close"] = base_df["close"] * (24.0 / 18.0)
+# Use the exact primary 24K series for local Bhavflow datasets to avoid reverse-rounding drift
+if not is_uploaded and "bhavflow" in active_meta.filename.lower() and active_meta.filename == "bhavflow-daily-rates.csv":
+    base_df = get_cached_processed_purities()["24K"][["date", "close"]].copy()
+else:
+    base_df = active_df[["date", "close"]].copy()
+    if active_meta.purity_label == "22K":
+        base_df["close"] = base_df["close"] * (24.0 / 22.0)
+    elif active_meta.purity_label == "18K":
+        base_df["close"] = base_df["close"] * (24.0 / 18.0)
 
 try:
     next_day = predict_next_day(base_df, artifact=artifact, purity=purity)

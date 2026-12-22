@@ -2,7 +2,7 @@
 
 **Project location:** `C:\Users\hooli\OneDrive\Documents\Gold Prrediction using AI`  
 **Academic context:** Engineering mini-project (SQLite + scikit-learn + Streamlit 1.69.0)  
-**Current status:** **Phase 5 complete** — awaiting review & approval to begin **Phase 6**.
+**Current status:** **Phase 7 complete** — awaiting review & approval to begin **Phase 8**.
 
 ---
 
@@ -117,8 +117,8 @@ flowchart LR
 | 3 | Machine Learning Development | Phase 1 | Medium | **Complete** |
 | 4 | Prediction Engine | Phase 3 | Medium | **Complete** |
 | 5 | SQLite Database Integration | Phases 1, 3, 4 | Medium | **Complete** |
-| 6 | Streamlit 7-Page Dashboard | Phases 2, 4, 5 | High | Not started |
-| 7 | Integration & Quality Assurance | Phase 6 | Medium | Not started |
+| 6 | Streamlit 7-Page Dashboard | Phases 2, 4, 5 | High | **Complete** |
+| 7 | Integration & Quality Assurance | Phase 6 | Medium | **Complete** |
 | 8 | Documentation & Academic Presentation | Phase 7 | Low–Medium | Not started |
 
 ---
@@ -230,31 +230,49 @@ flowchart LR
   - [x] All 36 tests pass.
 - **Dependencies:** Phases 1, 3, 4. **Complexity:** Medium.
 
-### Phase 6: Streamlit Dashboard Development
-- **Objective:** Expand the existing dark navy & gold Streamlit 1.69.0 dashboard to the full 7-page architecture while reusing existing helpers and ECharts consistency.
-- **Pages (`app_pages/`):**
-  1. `Market Overview` — KPI cards, INR/10g formatting, basis provenance, headline chart.
-  2. `Historical Gold Prices` — Full historical view, 24K/22K/18K selector, date filter, missing-day notice, CSV export.
-  3. `Exploratory Data Analysis` — Monthly/yearly comparisons, return histogram, volatility, outlier table.
-  4. `AI Model Comparison` — Model training controls, leaderboard vs baseline, actual vs predicted, feature importance, residuals, save to SQLite.
-  5. `Gold Price Prediction` — 1d / 7d / 30d / 90d presets, fan chart, what-if drift, CSV export, save forecast to SQLite.
-  6. `Prediction History` — Query saved SQLite runs/forecasts, filter by purity/model, compare history, CSV download.
-  7. `About the Project` — Architecture, dataset provenance/limitations, ML explanation, disclaimer.
-- **Requirements:** Sync `streamlit_app.py` and all pages with `utils/state.py` `DatasetMetadata`, INR formatting (`₹`), `22K`/`24K`/`18K` switching, CSV upload/download, accessible `alt=` text, real widget labels, clear error alerts.
-- **Deliverables:** Updated `streamlit_app.py` and `app_pages/*.py`.
-- **Acceptance Criteria:** All 7 pages render cleanly with `st.navigation`, zero `use_container_width`, consistent ECharts visuals, clean UX for valid/invalid CSV uploads.
+### Phase 6: Streamlit Dashboard Development — **COMPLETE**
+- **Objective:** Deliver the complete 7-page dark navy & gold Streamlit 1.69.0 dashboard with sidebar navigation, reusing all Phase 1–5 modules without retraining the saved model.
+- **Completed Deliverables:**
+  - `utils/state.py` — Added cached resource/data helpers (`get_cached_predictor`, `get_cached_processed_purities`, `get_cached_manifest`, zero-retraining `get_cached_saved_ridge_diagnostics`, read-only DB counters) and `data_is_uploaded` isolation tracking.
+  - `streamlit_app.py` — 7-page grouped sidebar `st.navigation`, shared local/upload data controls (uploads strictly isolated in memory from originals and SQLite), purity switcher, provenance & SQLite status footer.
+  - `app_pages/overview.py` — KPIs with sparklines, Plotly price + SMA chart, 24K/22K/18K snapshot table, saved next-day ML vs naive preview (`is_actual=0`).
+  - `app_pages/historical.py` — 24K/22K/18K overlay chart, date + `basis` filters, `view_type` scaling labels, `2025-12-09` missing-date callout, CSV export.
+  - `app_pages/eda.py` — All 5 Phase 2 Plotly builders, purity switcher, partial-year coverage & `backfilled` vs `recorded` descriptive tables, non-destructive outlier expander.
+  - `app_pages/models.py` — Zero-retraining saved 24K Ridge evaluation vs naive baseline (`selection_scope`, `R²` caveat, 3 Plotly diagnostics), plus optional read-only in-memory 4-model comparison button.
+  - `app_pages/forecast.py` — Working next-day & exploratory `1/7/30/90`-day forecast demo with Plotly fan chart, Gaussian-approximated residual bands, calendar-day/holiday caveat, CSV export, and explicit idempotent SQLite save button (disabled for uploaded CSVs & non-INR demo data).
+  - `app_pages/history.py` — Read-only SQLite explorer (`predictions`, `model_runs`, `datasets`) with purity/horizon/as-of filters and CSV export.
+  - `app_pages/about.py` — Architecture Mermaid flowchart, dataset provenance, honest ML summary, limitations, and academic disclaimer.
+- **Verification Results:**
+  - `py_compile` passed for all 9 dashboard files.
+  - Live headless Streamlit Agent API check: **all 7 pages `status=ready`, 0 exceptions, 0 server warnings** (tested `historical basis=recorded`, `eda purity=22K`, `forecast 22K 1d/30d/90d`, and optional 4-model comparison button; fixed `default=90` → `default=120` in `app_pages/forecast.py`).
+  - Full unit test suite: **36/36 passed in 4.473s**.
+  - `data/gold_ai.db` SHA-256 unchanged (`9C66A2FC46815AA89DB3642603FCE9AB0708BAEDDB9D26BF92C83BADB53837E1`).
+- **Acceptance Criteria:**
+  - [x] All 7 pages implemented with sidebar navigation & dark navy/gold theme.
+  - [x] Reuses Phase 1–5 modules and saved `24K` Ridge model (zero retraining on load).
+  - [x] Historical actual/reference data clearly separated from predictions (`is_actual=0`).
+  - [x] Uploaded CSVs kept isolated from originals and SQLite.
+  - [x] Prediction saving requires explicit button click and is idempotent.
+  - [x] Forecast uncertainty & limitations displayed honestly.
+  - [x] All 7 pages and all 36 tests pass.
 - **Dependencies:** Phases 2, 4, 5. **Complexity:** High.
 
-### Phase 7: Integration and Quality Assurance
-- **Objective:** Verify the entire end-to-end application before evaluation.
-- **Tasks:**
-  - Run all unit tests (`data`, `eda`, `ml`, `predictor`, `db`).
-  - Test CSV upload (valid INR multi-purity CSV, valid USD CSV, malformed CSV, short CSV).
-  - Test all 7 Streamlit pages via headless Agent API (`--server.enableAgentApi=true`) and verify zero exceptions and zero server warnings.
-  - Check accessibility rules (`alt=`, labels, contrast, error alerts) and performance.
-  - Fix any discovered bugs/warnings and record a test report (`docs/qa_report.md`).
-- **Deliverables:** `docs/qa_report.md`, verified working application.
-- **Acceptance Criteria:** 100% passing unit tests, all 7 pages `status=ready` with clean server logs, known limitations documented.
+### Phase 7: Integration and Quality Assurance — **COMPLETE**
+- **Objective:** Verify the complete 7-page application end to end before academic presentation.
+- **Completed Deliverables:**
+  - `tests/test_phase7_integration.py` — 5 end-to-end integration tests covering full seed→predict→save→re-save idempotency across `1/7/30/90`d horizons, CSV upload error handling & DB isolation, purity scaling & EDA alignment, real SQLite/model integrity, and temp-copy reseed safety.
+  - `docs/phase7_qa_report.md` — Full 10-point QA matrix, honest findings (including `₹0.36` reverse-scaling rounding bug caught & fixed in `app_pages/forecast.py` and SQLite header-counter note), checksum table, and 5-minute student demonstration checklist.
+- **Bug Fixed During QA:**
+  - `app_pages/forecast.py` now reads primary `24K` directly from `get_cached_processed_purities()["24K"]` for `bhavflow-daily-rates.csv` instead of reverse-multiplying integer-rounded `22K`/`18K` values (verified exact `₹123,832.00` / `₹124,181.92`).
+- **Verification Results:**
+  - Full automated suite (`test_db`, `test_eda`, `test_ml_and_data`, `test_phase3_ml`, `test_phase4_predictor`, `test_phase7_integration`): **41/41 passed in 11.750s**.
+  - Live headless Streamlit Agent API audit across all 7 pages, purities (`24K/22K/18K`), `basis` filters (`All/backfilled/recorded`), forecast horizons (`1/7/30/90`), `Upload CSV` switch, and Mermaid diagram: **all `status=ready`, 0 exceptions, 0 server warnings**.
+  - Models, original CSV/ZIP datasets bit-for-bit unchanged; SQLite DB rows (`1 / 1,269 / 1 / 3`) and prediction values completely unchanged.
+- **Acceptance Criteria:**
+  - [x] All 7 pages and controls verified live.
+  - [x] All 41 tests pass.
+  - [x] QA report and student demo checklist delivered.
+  - [x] Known limitations documented honestly (incl. browser visual check note).
 - **Dependencies:** Phase 6. **Complexity:** Medium.
 
 ### Phase 8: Documentation and Academic Presentation
